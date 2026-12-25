@@ -5,3 +5,29 @@ __pycache__/
 logs/
 kaggle_out/
 colab_run.ipynb
+
+# secrets
+.env
+.env.*
+!.env.example
+kaggle.json
+credentials*.json
+*token*
+*secret*
+*password*
+*.pem
+*.key
+
+# environments, caches, models and large files
+venv/
+env/
+.ipynb_checkpoints/
+.cache/
+.ruff_cache/
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+*.zip
