@@ -1,0 +1,24 @@
+{
+  "dataset": "medqa",
+  "alpha": 0.02,
+  "threshold": 0.5826736336296924,
+  "temperature": 6.519528848420797,
+  "coverage_alpha": 0.1,
+  "set_quantile": 0.8638079999171048,
+  "n_calibration": 2000,
+  "n_options": 4,
+  "calibration_local_share": 0.1595,
+  "prompt_id": "88ef866c5b91",
+  "small": {
+    "name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "precision": "float16",
+    "device": "cuda"
+  },
+  "larger": {
+    "name": "unsloth/Qwen2.5-14B-Instruct-bnb-4bit",
+    "revision": "63af63299c76dc5f79e0b0801e11304f95760ec2",
+    "precision": "4bit"
+  },
+  "calibration_id": "33edc3aa6641"
+}

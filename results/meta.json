@@ -1,0 +1,55 @@
+{
+  "prompt_id": "88ef866c5b91",
+  "gpu": "Tesla T4",
+  "python": "3.13.18",
+  "torch": "2.14.1+cu130",
+  "transformers": "5.27.1",
+  "small": {
+    "name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "precision": "float16",
+    "batch_seconds": 319.9572260310001,
+    "peak_vram_gb": 3.755999232,
+    "latency": {
+      "medqa": {
+        "mean_s": 0.05242380244000287,
+        "p95_s": 0.07265598899994075,
+        "n": 100
+      },
+      "mmlu": {
+        "mean_s": 0.044228152980008414,
+        "p95_s": 0.059952376999945045,
+        "n": 100
+      },
+      "strategyqa": {
+        "mean_s": 0.047516906749999636,
+        "p95_s": 0.06444512799998847,
+        "n": 100
+      }
+    }
+  },
+  "larger": {
+    "name": "unsloth/Qwen2.5-14B-Instruct-bnb-4bit",
+    "revision": "63af63299c76dc5f79e0b0801e11304f95760ec2",
+    "precision": "4bit",
+    "batch_seconds": 3704.060030513,
+    "peak_vram_gb": 14.85832192,
+    "latency": {
+      "medqa": {
+        "mean_s": 0.7545172941400505,
+        "p95_s": 1.0119873759995244,
+        "n": 100
+      },
+      "mmlu": {
+        "mean_s": 0.5516931022299377,
+        "p95_s": 0.9481669970000439,
+        "n": 100
+      },
+      "strategyqa": {
+        "mean_s": 0.38271756889003883,
+        "p95_s": 0.4166597190005632,
+        "n": 100
+      }
+    }
+  }
+}

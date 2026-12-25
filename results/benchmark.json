@@ -1,0 +1,2039 @@
+{
+  "meta": {
+    "prompt_id": "88ef866c5b91",
+    "gpu": "Tesla T4",
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.27.1",
+    "small": {
+      "name": "Qwen/Qwen2.5-1.5B-Instruct",
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "precision": "float16",
+      "batch_seconds": 319.9572260310001,
+      "peak_vram_gb": 3.755999232,
+      "latency": {
+        "medqa": {
+          "mean_s": 0.05242380244000287,
+          "p95_s": 0.07265598899994075,
+          "n": 100
+        },
+        "mmlu": {
+          "mean_s": 0.044228152980008414,
+          "p95_s": 0.059952376999945045,
+          "n": 100
+        },
+        "strategyqa": {
+          "mean_s": 0.047516906749999636,
+          "p95_s": 0.06444512799998847,
+          "n": 100
+        }
+      }
+    },
+    "larger": {
+      "name": "unsloth/Qwen2.5-14B-Instruct-bnb-4bit",
+      "revision": "63af63299c76dc5f79e0b0801e11304f95760ec2",
+      "precision": "4bit",
+      "batch_seconds": 3704.060030513,
+      "peak_vram_gb": 14.85832192,
+      "latency": {
+        "medqa": {
+          "mean_s": 0.7545172941400505,
+          "p95_s": 1.0119873759995244,
+          "n": 100
+        },
+        "mmlu": {
+          "mean_s": 0.5516931022299377,
+          "p95_s": 0.9481669970000439,
+          "n": 100
+        },
+        "strategyqa": {
+          "mean_s": 0.38271756889003883,
+          "p95_s": 0.4166597190005632,
+          "n": 100
+        }
+      }
+    }
+  },
+  "datasets": {
+    "medqa": {
+      "n": {
+        "tune": 500,
+        "calibration": 2000,
+        "test": 1273
+      },
+      "temperature": 6.519528848420797,
+      "small_accuracy": 0.4713275726630008,
+      "larger_accuracy": 0.6527886881382561,
+      "break_even_local_share": 0.06947992159643218,
+      "coverage": {
+        "0.05": {
+          "target": 0.95,
+          "test_coverage": 0.9473684210526315,
+          "expected_95pct_range": [
+            0.9340141398271798,
+            0.9646504320502749
+          ],
+          "inside_range": true,
+          "mean_set_size": 3.389630793401414,
+          "empty_sets": 0.0
+        },
+        "0.1": {
+          "target": 0.9,
+          "test_coverage": 0.8963079340141398,
+          "expected_95pct_range": [
+            0.8782403770620582,
+            0.9206598586017282
+          ],
+          "inside_range": true,
+          "mean_set_size": 2.9615082482325215,
+          "empty_sets": 0.0
+        }
+      },
+      "singleton_router": {
+        "0.05": {
+          "local_share": 0.01335428122545169,
+          "accuracy": 0.6512175962293795,
+          "accuracy_vs_all_larger": -0.0015710919088766694,
+          "accuracy_vs_all_larger_se": 0.0011104929705539738,
+          "regret": 0.0015710919088766694,
+          "regret_ci95": [
+            0.00019032318209683522,
+            0.005663689678734513
+          ],
+          "local_and_wrong": 0.003927729772191673,
+          "error_among_local": 0.29411764705882354,
+          "random_routing_accuracy": 0.6503654053707154,
+          "gpu_seconds_per_question": 0.7968650604446403,
+          "cost_vs_all_larger": 0.056125640370980445
+        },
+        "0.1": {
+          "local_share": 0.061272584446190104,
+          "accuracy": 0.6472898664571878,
+          "accuracy_vs_all_larger": -0.0054988216810683424,
+          "accuracy_vs_all_larger_se": 0.0023525171434929694,
+          "regret": 0.006284367635506678,
+          "regret_ci95": [
+            0.0027169325785673824,
+            0.012344974971710712
+          ],
+          "local_and_wrong": 0.01335428122545169,
+          "error_among_local": 0.21794871794871795,
+          "random_routing_accuracy": 0.6416700966165986,
+          "gpu_seconds_per_question": 0.7607098719587463,
+          "cost_vs_all_larger": 0.008207337150242022
+        }
+      },
+      "regret_router": {
+        "0.01": {
+          "threshold": 0.6053796931477001,
+          "local_share": 0.10761979575805185,
+          "accuracy": 0.6425765907305577,
+          "accuracy_vs_all_larger": -0.01021209740769835,
+          "accuracy_vs_all_larger_se": 0.0035898373885471825,
+          "regret": 0.01335428122545169,
+          "regret_ci95": [
+            0.007798085414214622,
+            0.021295641870072317
+          ],
+          "local_and_wrong": 0.029850746268656716,
+          "error_among_local": 0.2773722627737226,
+          "random_routing_accuracy": 0.6332598799527809,
+          "gpu_seconds_per_question": 0.7257400994887833,
+          "cost_vs_all_larger": -0.03813987416161968
+        },
+        "0.02": {
+          "threshold": 0.5826736336296924,
+          "local_share": 0.16025137470542028,
+          "accuracy": 0.6362922230950511,
+          "accuracy_vs_all_larger": -0.016496465043205028,
+          "accuracy_vs_all_larger_se": 0.004626113247493202,
+          "regret": 0.02199528672427337,
+          "regret_ci95": [
+            0.01466428266287186,
+            0.031633333588790565
+          ],
+          "local_and_wrong": 0.05263157894736842,
+          "error_among_local": 0.3284313725490196,
+          "random_routing_accuracy": 0.6237092949277674,
+          "gpu_seconds_per_question": 0.6860286629550963,
+          "cost_vs_all_larger": -0.09077145310898815
+        },
+        "0.05": {
+          "threshold": 0.5369098851254323,
+          "local_share": 0.2906520031421838,
+          "accuracy": 0.6190102120974077,
+          "accuracy_vs_all_larger": -0.03377847604084839,
+          "accuracy_vs_all_larger_se": 0.00735299347019803,
+          "regret": 0.051846032992930086,
+          "regret_ci95": [
+            0.04032135458492094,
+            0.0654916247633119
+          ],
+          "local_and_wrong": 0.11311861743912019,
+          "error_among_local": 0.3891891891891892,
+          "random_routing_accuracy": 0.6000466514329581,
+          "gpu_seconds_per_question": 0.5876391336328275,
+          "cost_vs_all_larger": -0.22117208154575152
+        },
+        "0.1": {
+          "threshold": 0.4814323545260227,
+          "local_share": 0.46111547525530244,
+          "accuracy": 0.5907305577376276,
+          "accuracy_vs_all_larger": -0.062058130400628436,
+          "accuracy_vs_all_larger_se": 0.010005303736694188,
+          "regret": 0.09662215239591516,
+          "regret_ci95": [
+            0.0809458221530367,
+            0.11418864503749343
+          ],
+          "local_and_wrong": 0.199528672427337,
+          "error_among_local": 0.43270868824531517,
+          "random_routing_accuracy": 0.5691141596355265,
+          "gpu_seconds_per_question": 0.45902149590431923,
+          "cost_vs_all_larger": -0.39163555365887015
+        }
+      },
+      "naive_threshold": {
+        "0.01": {
+          "local_share": 0.46111547525530244,
+          "accuracy": 0.5923016496465043,
+          "accuracy_vs_all_larger": -0.060487038491751764,
+          "accuracy_vs_all_larger_se": 0.010135469057022421,
+          "regret": 0.0974076983503535,
+          "regret_ci95": [
+            0.08167084202275536,
+            0.11503083083024646
+          ],
+          "local_and_wrong": 0.204241948153967,
+          "error_among_local": 0.44293015332197616,
+          "random_routing_accuracy": 0.5691141596355265,
+          "gpu_seconds_per_question": 0.45902149590431923,
+          "cost_vs_all_larger": -0.39163555365887015
+        },
+        "0.02": {
+          "local_share": 0.5404556166535742,
+          "accuracy": 0.5852317360565593,
+          "accuracy_vs_all_larger": -0.06755695208169678,
+          "accuracy_vs_all_larger_se": 0.011174347896096276,
+          "regret": 0.11547525530243519,
+          "regret_ci95": [
+            0.09842967016709685,
+            0.13431854673510288
+          ],
+          "local_and_wrong": 0.23880597014925373,
+          "error_among_local": 0.4418604651162791,
+          "random_routing_accuracy": 0.5547170090754315,
+          "gpu_seconds_per_question": 0.39915798709980616,
+          "cost_vs_all_larger": -0.470975695057142
+        },
+        "0.05": {
+          "local_share": 0.6276512175962293,
+          "accuracy": 0.5718774548311076,
+          "accuracy_vs_all_larger": -0.08091123330714847,
+          "accuracy_vs_all_larger_se": 0.012191292225036827,
+          "regret": 0.13825608798114689,
+          "regret_ci95": [
+            0.11975430430909738,
+            0.15844555811522043
+          ],
+          "local_and_wrong": 0.2835820895522388,
+          "error_among_local": 0.4518147684605757,
+          "random_routing_accuracy": 0.5388943980638421,
+          "gpu_seconds_per_question": 0.3333673982156384,
+          "cost_vs_all_larger": -0.5581712959997971
+        },
+        "0.1": {
+          "local_share": 0.7077769049489395,
+          "accuracy": 0.5459544383346425,
+          "accuracy_vs_all_larger": -0.10683424980361352,
+          "accuracy_vs_all_larger_se": 0.01346246228412539,
+          "regret": 0.1743912018853103,
+          "regret_ci95": [
+            0.153924969721494,
+            0.19637295306614286
+          ],
+          "local_and_wrong": 0.3322859387274156,
+          "error_among_local": 0.4694783573806881,
+          "random_routing_accuracy": 0.5243547014585977,
+          "gpu_seconds_per_question": 0.27291118140315984,
+          "cost_vs_all_larger": -0.6382969833525073
+        }
+      },
+      "selective_router": {
+        "0.05": {
+          "threshold": 1.0,
+          "delta": 0.1,
+          "local_share": 0.0,
+          "accuracy": 0.6527886881382561,
+          "accuracy_vs_all_larger": 0.0,
+          "accuracy_vs_all_larger_se": 0.0,
+          "regret": 0.0,
+          "regret_ci95": [
+            0.0,
+            0.002893589807326117
+          ],
+          "local_and_wrong": 0.0,
+          "error_among_local": null,
+          "random_routing_accuracy": 0.6527886881382561,
+          "gpu_seconds_per_question": 0.8069410965800534,
+          "cost_vs_all_larger": 0.06947992159643213
+        },
+        "0.1": {
+          "threshold": 1.0,
+          "delta": 0.1,
+          "local_share": 0.0,
+          "accuracy": 0.6527886881382561,
+          "accuracy_vs_all_larger": 0.0,
+          "accuracy_vs_all_larger_se": 0.0,
+          "regret": 0.0,
+          "regret_ci95": [
+            0.0,
+            0.002893589807326117
+          ],
+          "local_and_wrong": 0.0,
+          "error_among_local": null,
+          "random_routing_accuracy": 0.6527886881382561,
+          "gpu_seconds_per_question": 0.8069410965800534,
+          "cost_vs_all_larger": 0.06947992159643213
+        },
+        "0.2": {
+          "threshold": 1.0,
+          "delta": 0.1,
+          "local_share": 0.0,
+          "accuracy": 0.6527886881382561,
+          "accuracy_vs_all_larger": 0.0,
+          "accuracy_vs_all_larger_se": 0.0,
+          "regret": 0.0,
+          "regret_ci95": [
+            0.0,
+            0.002893589807326117
+          ],
+          "local_and_wrong": 0.0,
+          "error_among_local": null,
+          "random_routing_accuracy": 0.6527886881382561,
+          "gpu_seconds_per_question": 0.8069410965800534,
+          "cost_vs_all_larger": 0.06947992159643213
+        }
+      },
+      "resplits": {
+        "n_resplits": 1000,
+        "coverage": {
+          "0.05": {
+            "target": 0.95,
+            "mean": 0.9503063629222309,
+            "sd": 0.008074801068676554,
+            "share_of_splits_below_target": 0.464
+          },
+          "0.1": {
+            "target": 0.9,
+            "mean": 0.9002553024351926,
+            "sd": 0.011152771224631583,
+            "share_of_splits_below_target": 0.473
+          }
+        },
+        "regret": {
+          "0.01": {
+            "target": 0.01,
+            "mean": 0.010035349567949726,
+            "sd": 0.0035459700134805256
+          },
+          "0.02": {
+            "target": 0.02,
+            "mean": 0.019935585231736056,
+            "sd": 0.0051026102387102985
+          },
+          "0.05": {
+            "target": 0.05,
+            "mean": 0.04997800471327572,
+            "sd": 0.00811804321398339
+          },
+          "0.1": {
+            "target": 0.1,
+            "mean": 0.10021838177533385,
+            "sd": 0.010640071802914436
+          }
+        }
+      },
+      "frontier": [
+        {
+          "local_share": 0.0,
+          "accuracy": 0.6527886881382561,
+          "random_routing_accuracy": 0.6527886881382561,
+          "gpu_seconds_per_question": 0.8069410965800534
+        },
+        {
+          "local_share": 0.0,
+          "accuracy": 0.6527886881382561,
+          "random_routing_accuracy": 0.6527886881382561,
+          "gpu_seconds_per_question": 0.8069410965800534
+        },
+        {
+          "local_share": 0.019638648860958365,
+          "accuracy": 0.6512175962293795,
+          "random_routing_accuracy": 0.6492250370095198,
+          "gpu_seconds_per_question": 0.7921233963809166
+        },
+        {
+          "local_share": 0.03927729772191673,
+          "accuracy": 0.6496465043205027,
+          "random_routing_accuracy": 0.6456613858807834,
+          "gpu_seconds_per_question": 0.7773056961817797
+        },
+        {
+          "local_share": 0.0589159465828751,
+          "accuracy": 0.6472898664571878,
+          "random_routing_accuracy": 0.642097734752047,
+          "gpu_seconds_per_question": 0.7624879959826427
+        },
+        {
+          "local_share": 0.07855459544383346,
+          "accuracy": 0.6441476826394344,
+          "random_routing_accuracy": 0.6385340836233107,
+          "gpu_seconds_per_question": 0.7476702957835059
+        },
+        {
+          "local_share": 0.09819324430479183,
+          "accuracy": 0.6441476826394344,
+          "random_routing_accuracy": 0.6349704324945743,
+          "gpu_seconds_per_question": 0.732852595584369
+        },
+        {
+          "local_share": 0.1178318931657502,
+          "accuracy": 0.6394344069128044,
+          "random_routing_accuracy": 0.6314067813658379,
+          "gpu_seconds_per_question": 0.7180348953852321
+        },
+        {
+          "local_share": 0.13747054202670855,
+          "accuracy": 0.6370777690494894,
+          "random_routing_accuracy": 0.6278431302371016,
+          "gpu_seconds_per_question": 0.7032171951860952
+        },
+        {
+          "local_share": 0.15710919088766692,
+          "accuracy": 0.6355066771406127,
+          "random_routing_accuracy": 0.6242794791083651,
+          "gpu_seconds_per_question": 0.6883994949869583
+        },
+        {
+          "local_share": 0.1767478397486253,
+          "accuracy": 0.6355066771406127,
+          "random_routing_accuracy": 0.6207158279796289,
+          "gpu_seconds_per_question": 0.6735817947878214
+        },
+        {
+          "local_share": 0.19638648860958366,
+          "accuracy": 0.631578947368421,
+          "random_routing_accuracy": 0.6171521768508925,
+          "gpu_seconds_per_question": 0.6587640945886846
+        },
+        {
+          "local_share": 0.21602513747054203,
+          "accuracy": 0.6307934014139828,
+          "random_routing_accuracy": 0.6135885257221562,
+          "gpu_seconds_per_question": 0.6439463943895476
+        },
+        {
+          "local_share": 0.2356637863315004,
+          "accuracy": 0.6260801256873527,
+          "random_routing_accuracy": 0.6100248745934198,
+          "gpu_seconds_per_question": 0.6291286941904107
+        },
+        {
+          "local_share": 0.25530243519245877,
+          "accuracy": 0.6229379418695994,
+          "random_routing_accuracy": 0.6064612234646835,
+          "gpu_seconds_per_question": 0.6143109939912739
+        },
+        {
+          "local_share": 0.2749410840534171,
+          "accuracy": 0.6213668499607227,
+          "random_routing_accuracy": 0.6028975723359471,
+          "gpu_seconds_per_question": 0.5994932937921369
+        },
+        {
+          "local_share": 0.2945797329143755,
+          "accuracy": 0.617439120188531,
+          "random_routing_accuracy": 0.5993339212072107,
+          "gpu_seconds_per_question": 0.584675593593
+        },
+        {
+          "local_share": 0.31421838177533384,
+          "accuracy": 0.6111547525530243,
+          "random_routing_accuracy": 0.5957702700784744,
+          "gpu_seconds_per_question": 0.5698578933938632
+        },
+        {
+          "local_share": 0.33385703063629224,
+          "accuracy": 0.608012568735271,
+          "random_routing_accuracy": 0.592206618949738,
+          "gpu_seconds_per_question": 0.5550401931947262
+        },
+        {
+          "local_share": 0.3534956794972506,
+          "accuracy": 0.605655930871956,
+          "random_routing_accuracy": 0.5886429678210017,
+          "gpu_seconds_per_question": 0.5402224929955893
+        },
+        {
+          "local_share": 0.373134328358209,
+          "accuracy": 0.6017282010997643,
+          "random_routing_accuracy": 0.5850793166922653,
+          "gpu_seconds_per_question": 0.5254047927964525
+        },
+        {
+          "local_share": 0.3927729772191673,
+          "accuracy": 0.5970149253731343,
+          "random_routing_accuracy": 0.581515665563529,
+          "gpu_seconds_per_question": 0.5105870925973156
+        },
+        {
+          "local_share": 0.4124116260801257,
+          "accuracy": 0.5930871956009427,
+          "random_routing_accuracy": 0.5779520144347925,
+          "gpu_seconds_per_question": 0.4957693923981787
+        },
+        {
+          "local_share": 0.43205027494108406,
+          "accuracy": 0.591516103692066,
+          "random_routing_accuracy": 0.5743883633060562,
+          "gpu_seconds_per_question": 0.48095169219904177
+        },
+        {
+          "local_share": 0.4516889238020424,
+          "accuracy": 0.5923016496465043,
+          "random_routing_accuracy": 0.5708247121773199,
+          "gpu_seconds_per_question": 0.4661339919999049
+        },
+        {
+          "local_share": 0.4713275726630008,
+          "accuracy": 0.5907305577376276,
+          "random_routing_accuracy": 0.5672610610485835,
+          "gpu_seconds_per_question": 0.451316291800768
+        },
+        {
+          "local_share": 0.49096622152395913,
+          "accuracy": 0.5899450117831894,
+          "random_routing_accuracy": 0.5636974099198471,
+          "gpu_seconds_per_question": 0.43649859160163107
+        },
+        {
+          "local_share": 0.5106048703849175,
+          "accuracy": 0.589159465828751,
+          "random_routing_accuracy": 0.5601337587911108,
+          "gpu_seconds_per_question": 0.4216808914024942
+        },
+        {
+          "local_share": 0.5302435192458759,
+          "accuracy": 0.5860172820109977,
+          "random_routing_accuracy": 0.5565701076623745,
+          "gpu_seconds_per_question": 0.40686319120335734
+        },
+        {
+          "local_share": 0.5498821681068342,
+          "accuracy": 0.5836606441476826,
+          "random_routing_accuracy": 0.5530064565336381,
+          "gpu_seconds_per_question": 0.3920454910042205
+        },
+        {
+          "local_share": 0.5695208169677927,
+          "accuracy": 0.5828750981932443,
+          "random_routing_accuracy": 0.5494428054049016,
+          "gpu_seconds_per_question": 0.3772277908050835
+        },
+        {
+          "local_share": 0.589159465828751,
+          "accuracy": 0.579732914375491,
+          "random_routing_accuracy": 0.5458791542761654,
+          "gpu_seconds_per_question": 0.36241009060594664
+        },
+        {
+          "local_share": 0.6087981146897093,
+          "accuracy": 0.5781618224666143,
+          "random_routing_accuracy": 0.542315503147429,
+          "gpu_seconds_per_question": 0.3475923904068098
+        },
+        {
+          "local_share": 0.6284367635506677,
+          "accuracy": 0.5710919088766693,
+          "random_routing_accuracy": 0.5387518520186927,
+          "gpu_seconds_per_question": 0.3327746902076729
+        },
+        {
+          "local_share": 0.648075412411626,
+          "accuracy": 0.5640219952867243,
+          "random_routing_accuracy": 0.5351882008899563,
+          "gpu_seconds_per_question": 0.317956990008536
+        },
+        {
+          "local_share": 0.6677140612725845,
+          "accuracy": 0.5608798114689709,
+          "random_routing_accuracy": 0.53162454976122,
+          "gpu_seconds_per_question": 0.3031392898093991
+        },
+        {
+          "local_share": 0.6873527101335428,
+          "accuracy": 0.5545954438334643,
+          "random_routing_accuracy": 0.5280608986324835,
+          "gpu_seconds_per_question": 0.28832158961026216
+        },
+        {
+          "local_share": 0.7069913589945012,
+          "accuracy": 0.5467399842890809,
+          "random_routing_accuracy": 0.5244972475037473,
+          "gpu_seconds_per_question": 0.2735038894111253
+        },
+        {
+          "local_share": 0.7266300078554595,
+          "accuracy": 0.5428122545168892,
+          "random_routing_accuracy": 0.5209335963750109,
+          "gpu_seconds_per_question": 0.25868618921198844
+        },
+        {
+          "local_share": 0.746268656716418,
+          "accuracy": 0.5380989787902593,
+          "random_routing_accuracy": 0.5173699452462746,
+          "gpu_seconds_per_question": 0.24386848901285146
+        },
+        {
+          "local_share": 0.7659073055773763,
+          "accuracy": 0.5341712490180676,
+          "random_routing_accuracy": 0.5138062941175382,
+          "gpu_seconds_per_question": 0.2290507888137146
+        },
+        {
+          "local_share": 0.7855459544383346,
+          "accuracy": 0.5271013354281225,
+          "random_routing_accuracy": 0.5102426429888018,
+          "gpu_seconds_per_question": 0.21423308861457774
+        },
+        {
+          "local_share": 0.805184603299293,
+          "accuracy": 0.5247446975648076,
+          "random_routing_accuracy": 0.5066789918600655,
+          "gpu_seconds_per_question": 0.19941538841544088
+        },
+        {
+          "local_share": 0.8248232521602514,
+          "accuracy": 0.5184603299293009,
+          "random_routing_accuracy": 0.503115340731329,
+          "gpu_seconds_per_question": 0.1845976882163039
+        },
+        {
+          "local_share": 0.8444619010212098,
+          "accuracy": 0.5098193244304792,
+          "random_routing_accuracy": 0.4995516896025927,
+          "gpu_seconds_per_question": 0.16977998801716704
+        },
+        {
+          "local_share": 0.8641005498821681,
+          "accuracy": 0.5066771406127258,
+          "random_routing_accuracy": 0.49598803847385636,
+          "gpu_seconds_per_question": 0.15496228781803018
+        },
+        {
+          "local_share": 0.8837391987431265,
+          "accuracy": 0.5027494108405341,
+          "random_routing_accuracy": 0.49242438734512,
+          "gpu_seconds_per_question": 0.14014458761889328
+        },
+        {
+          "local_share": 0.9033778476040848,
+          "accuracy": 0.4956794972505892,
+          "random_routing_accuracy": 0.4888607362163837,
+          "gpu_seconds_per_question": 0.1253268874197564
+        },
+        {
+          "local_share": 0.9230164964650432,
+          "accuracy": 0.4878240377062058,
+          "random_routing_accuracy": 0.4852970850876473,
+          "gpu_seconds_per_question": 0.11050918722061945
+        },
+        {
+          "local_share": 0.9426551453260016,
+          "accuracy": 0.4799685781618225,
+          "random_routing_accuracy": 0.481733433958911,
+          "gpu_seconds_per_question": 0.09569148702148259
+        },
+        {
+          "local_share": 0.9622937941869599,
+          "accuracy": 0.4760408483896308,
+          "random_routing_accuracy": 0.47816978283017464,
+          "gpu_seconds_per_question": 0.08087378682234571
+        },
+        {
+          "local_share": 0.9819324430479183,
+          "accuracy": 0.47368421052631576,
+          "random_routing_accuracy": 0.4746061317014382,
+          "gpu_seconds_per_question": 0.06605608662320883
+        },
+        {
+          "local_share": 1.0,
+          "accuracy": 0.4713275726630008,
+          "random_routing_accuracy": 0.4713275726630008,
+          "gpu_seconds_per_question": 0.05242380244000287
+        }
+      ]
+    },
+    "mmlu": {
+      "n": {
+        "tune": 500,
+        "calibration": 2000,
+        "test": 1500
+      },
+      "temperature": 5.544153408341658,
+      "small_accuracy": 0.5686666666666667,
+      "larger_accuracy": 0.7593333333333333,
+      "break_even_local_share": 0.08016803690537128,
+      "coverage": {
+        "0.05": {
+          "target": 0.95,
+          "test_coverage": 0.9546666666666667,
+          "expected_95pct_range": [
+            0.9346666666666666,
+            0.964
+          ],
+          "inside_range": true,
+          "mean_set_size": 2.9446666666666665,
+          "empty_sets": 0.0
+        },
+        "0.1": {
+          "target": 0.9,
+          "test_coverage": 0.9133333333333333,
+          "expected_95pct_range": [
+            0.8793333333333333,
+            0.9193333333333333
+          ],
+          "inside_range": true,
+          "mean_set_size": 2.458,
+          "empty_sets": 0.0
+        }
+      },
+      "singleton_router": {
+        "0.05": {
+          "local_share": 0.13133333333333333,
+          "accuracy": 0.7566666666666667,
+          "accuracy_vs_all_larger": -0.0026666666666666666,
+          "accuracy_vs_all_larger_se": 0.001632085085734598,
+          "regret": 0.0033333333333333335,
+          "regret_ci95": [
+            0.001083182832813829,
+            0.0077616099567325595
+          ],
+          "local_and_wrong": 0.008666666666666666,
+          "error_among_local": 0.06598984771573604,
+          "random_routing_accuracy": 0.7342924444444444,
+          "gpu_seconds_per_question": 0.523465561117081,
+          "cost_vs_all_larger": -0.05116529642796208
+        },
+        "0.1": {
+          "local_share": 0.22933333333333333,
+          "accuracy": 0.754,
+          "accuracy_vs_all_larger": -0.005333333333333333,
+          "accuracy_vs_all_larger_se": 0.002663996884585679,
+          "regret": 0.008,
+          "regret_ci95": [
+            0.004140350842823102,
+            0.013932651519892574
+          ],
+          "local_and_wrong": 0.018,
+          "error_among_local": 0.07848837209302326,
+          "random_routing_accuracy": 0.7156071111111111,
+          "gpu_seconds_per_question": 0.4693996370985471,
+          "cost_vs_all_larger": -0.14916529642796206
+        }
+      },
+      "regret_router": {
+        "0.01": {
+          "threshold": 0.7305748948632638,
+          "local_share": 0.19866666666666666,
+          "accuracy": 0.7553333333333333,
+          "accuracy_vs_all_larger": -0.004,
+          "accuracy_vs_all_larger_se": 0.0021063560006589865,
+          "regret": 0.005333333333333333,
+          "regret_ci95": [
+            0.0023052824667574756,
+            0.010481612626414357
+          ],
+          "local_and_wrong": 0.013333333333333334,
+          "error_among_local": 0.06711409395973154,
+          "random_routing_accuracy": 0.7214542222222222,
+          "gpu_seconds_per_question": 0.4863182255669319,
+          "cost_vs_all_larger": -0.11849862976129533
+        },
+        "0.02": {
+          "threshold": 0.6849995765578444,
+          "local_share": 0.292,
+          "accuracy": 0.7466666666666667,
+          "accuracy_vs_all_larger": -0.012666666666666666,
+          "accuracy_vs_all_larger_se": 0.003931780579450301,
+          "regret": 0.018,
+          "regret_ci95": [
+            0.01189477675323233,
+            0.026081657200621264
+          ],
+          "local_and_wrong": 0.03333333333333333,
+          "error_among_local": 0.1141552511415525,
+          "random_routing_accuracy": 0.7036586666666667,
+          "gpu_seconds_per_question": 0.4348268693588043,
+          "cost_vs_all_larger": -0.2118319630946287
+        },
+        "0.05": {
+          "threshold": 0.5927519733529168,
+          "local_share": 0.45066666666666666,
+          "accuracy": 0.7153333333333334,
+          "accuracy_vs_all_larger": -0.044,
+          "accuracy_vs_all_larger_se": 0.00690144735104517,
+          "regret": 0.058666666666666666,
+          "regret_ci95": [
+            0.04731491366838538,
+            0.07178212908672393
+          ],
+          "local_and_wrong": 0.09266666666666666,
+          "error_among_local": 0.20562130177514792,
+          "random_routing_accuracy": 0.6734062222222222,
+          "gpu_seconds_per_question": 0.34729156380498755,
+          "cost_vs_all_larger": -0.37049862976129533
+        },
+        "0.1": {
+          "threshold": 0.49541717497809007,
+          "local_share": 0.6373333333333333,
+          "accuracy": 0.668,
+          "accuracy_vs_all_larger": -0.09133333333333334,
+          "accuracy_vs_all_larger_se": 0.009766846876157384,
+          "regret": 0.12133333333333333,
+          "regret_ci95": [
+            0.10523003615545827,
+            0.13893515177832333
+          ],
+          "local_and_wrong": 0.196,
+          "error_among_local": 0.3075313807531381,
+          "random_routing_accuracy": 0.6378151111111111,
+          "gpu_seconds_per_question": 0.24430885138873248,
+          "cost_vs_all_larger": -0.5571652964279621
+        }
+      },
+      "naive_threshold": {
+        "0.01": {
+          "local_share": 0.5506666666666666,
+          "accuracy": 0.696,
+          "accuracy_vs_all_larger": -0.06333333333333334,
+          "accuracy_vs_all_larger_se": 0.008355651678974972,
+          "regret": 0.086,
+          "regret_ci95": [
+            0.0722998737698746,
+            0.10134531476934652
+          ],
+          "local_and_wrong": 0.148,
+          "error_among_local": 0.2687651331719128,
+          "random_routing_accuracy": 0.6543395555555556,
+          "gpu_seconds_per_question": 0.2921222535819938,
+          "cost_vs_all_larger": -0.4704986297612953
+        },
+        "0.02": {
+          "local_share": 0.5946666666666667,
+          "accuracy": 0.6846666666666666,
+          "accuracy_vs_all_larger": -0.07466666666666667,
+          "accuracy_vs_all_larger_se": 0.008987856144584992,
+          "regret": 0.10066666666666667,
+          "regret_ci95": [
+            0.08589984416716183,
+            0.11701721395152295
+          ],
+          "local_and_wrong": 0.17266666666666666,
+          "error_among_local": 0.29035874439461884,
+          "random_routing_accuracy": 0.6459502222222222,
+          "gpu_seconds_per_question": 0.2678477570838765,
+          "cost_vs_all_larger": -0.5144986297612955
+        },
+        "0.05": {
+          "local_share": 0.67,
+          "accuracy": 0.666,
+          "accuracy_vs_all_larger": -0.09333333333333334,
+          "accuracy_vs_all_larger_se": 0.009957287776702056,
+          "regret": 0.12533333333333332,
+          "regret_ci95": [
+            0.10899048968583346,
+            0.14315834697012206
+          ],
+          "local_and_wrong": 0.21466666666666667,
+          "error_among_local": 0.32039800995024875,
+          "random_routing_accuracy": 0.6315866666666666,
+          "gpu_seconds_per_question": 0.22628687671588782,
+          "cost_vs_all_larger": -0.5898319630946288
+        },
+        "0.1": {
+          "local_share": 0.7373333333333333,
+          "accuracy": 0.6506666666666666,
+          "accuracy_vs_all_larger": -0.10866666666666666,
+          "accuracy_vs_all_larger_se": 0.010697018746640108,
+          "regret": 0.146,
+          "regret_ci95": [
+            0.12850376370437397,
+            0.16489445735589606
+          ],
+          "local_and_wrong": 0.25533333333333336,
+          "error_among_local": 0.3462929475587703,
+          "random_routing_accuracy": 0.6187484444444444,
+          "gpu_seconds_per_question": 0.18913954116573878,
+          "cost_vs_all_larger": -0.657165296427962
+        }
+      },
+      "selective_router": {
+        "0.05": {
+          "threshold": 1.0,
+          "delta": 0.1,
+          "local_share": 0.0,
+          "accuracy": 0.7593333333333333,
+          "accuracy_vs_all_larger": 0.0,
+          "accuracy_vs_all_larger_se": 0.0,
+          "regret": 0.0,
+          "regret_ci95": [
+            0.0,
+            0.0024562314841985004
+          ],
+          "local_and_wrong": 0.0,
+          "error_among_local": null,
+          "random_routing_accuracy": 0.7593333333333333,
+          "gpu_seconds_per_question": 0.5959212552099461,
+          "cost_vs_all_larger": 0.08016803690537122
+        },
+        "0.1": {
+          "threshold": 0.7816476113843415,
+          "delta": 0.1,
+          "local_share": 0.09866666666666667,
+          "accuracy": 0.7573333333333333,
+          "accuracy_vs_all_larger": -0.002,
+          "accuracy_vs_all_larger_se": 0.0014903141435235994,
+          "regret": 0.0026666666666666666,
+          "regret_ci95": [
+            0.0007270400447453692,
+            0.006813531732926412
+          ],
+          "local_and_wrong": 0.006666666666666667,
+          "error_among_local": 0.06756756756756757,
+          "random_routing_accuracy": 0.7405208888888888,
+          "gpu_seconds_per_question": 0.5414875357899256,
+          "cost_vs_all_larger": -0.01849862976129546
+        },
+        "0.2": {
+          "threshold": 0.6457038810083695,
+          "delta": 0.1,
+          "local_share": 0.374,
+          "accuracy": 0.7293333333333333,
+          "accuracy_vs_all_larger": -0.03,
+          "accuracy_vs_all_larger_se": 0.0054851366877215245,
+          "regret": 0.038,
+          "regret_ci95": [
+            0.028905493346632796,
+            0.04895535735990973
+          ],
+          "local_and_wrong": 0.06,
+          "error_among_local": 0.16042780748663102,
+          "random_routing_accuracy": 0.688024,
+          "gpu_seconds_per_question": 0.38958803497594946,
+          "cost_vs_all_larger": -0.29383196309462867
+        }
+      },
+      "resplits": {
+        "n_resplits": 1000,
+        "coverage": {
+          "0.05": {
+            "target": 0.95,
+            "mean": 0.9496573333333334,
+            "sd": 0.007636514737321822,
+            "share_of_splits_below_target": 0.496
+          },
+          "0.1": {
+            "target": 0.9,
+            "mean": 0.899864,
+            "sd": 0.010263167888674095,
+            "share_of_splits_below_target": 0.492
+          }
+        },
+        "regret": {
+          "0.01": {
+            "target": 0.01,
+            "mean": 0.010010666666666666,
+            "sd": 0.003507436163987086
+          },
+          "0.02": {
+            "target": 0.02,
+            "mean": 0.020042,
+            "sd": 0.004876293264355621
+          },
+          "0.05": {
+            "target": 0.05,
+            "mean": 0.050128000000000006,
+            "sd": 0.007568564695869063
+          },
+          "0.1": {
+            "target": 0.1,
+            "mean": 0.10028933333333333,
+            "sd": 0.010393965001116967
+          }
+        }
+      },
+      "frontier": [
+        {
+          "local_share": 0.0,
+          "accuracy": 0.7593333333333333,
+          "random_routing_accuracy": 0.7593333333333333,
+          "gpu_seconds_per_question": 0.5959212552099461
+        },
+        {
+          "local_share": 0.0,
+          "accuracy": 0.7593333333333333,
+          "random_routing_accuracy": 0.7593333333333333,
+          "gpu_seconds_per_question": 0.5959212552099461
+        },
+        {
+          "local_share": 0.02,
+          "accuracy": 0.7593333333333333,
+          "random_routing_accuracy": 0.75552,
+          "gpu_seconds_per_question": 0.5848873931653473
+        },
+        {
+          "local_share": 0.04,
+          "accuracy": 0.7593333333333333,
+          "random_routing_accuracy": 0.7517066666666666,
+          "gpu_seconds_per_question": 0.5738535311207486
+        },
+        {
+          "local_share": 0.06,
+          "accuracy": 0.7586666666666667,
+          "random_routing_accuracy": 0.7478933333333333,
+          "gpu_seconds_per_question": 0.5628196690761498
+        },
+        {
+          "local_share": 0.08,
+          "accuracy": 0.758,
+          "random_routing_accuracy": 0.7440800000000001,
+          "gpu_seconds_per_question": 0.5517858070315511
+        },
+        {
+          "local_share": 0.1,
+          "accuracy": 0.7573333333333333,
+          "random_routing_accuracy": 0.7402666666666666,
+          "gpu_seconds_per_question": 0.5407519449869523
+        },
+        {
+          "local_share": 0.12,
+          "accuracy": 0.758,
+          "random_routing_accuracy": 0.7364533333333333,
+          "gpu_seconds_per_question": 0.5297180829423536
+        },
+        {
+          "local_share": 0.14,
+          "accuracy": 0.7566666666666667,
+          "random_routing_accuracy": 0.73264,
+          "gpu_seconds_per_question": 0.5186842208977548
+        },
+        {
+          "local_share": 0.16,
+          "accuracy": 0.7566666666666667,
+          "random_routing_accuracy": 0.7288266666666666,
+          "gpu_seconds_per_question": 0.5076503588531561
+        },
+        {
+          "local_share": 0.18,
+          "accuracy": 0.756,
+          "random_routing_accuracy": 0.7250133333333334,
+          "gpu_seconds_per_question": 0.4966164968085574
+        },
+        {
+          "local_share": 0.2,
+          "accuracy": 0.7553333333333333,
+          "random_routing_accuracy": 0.7212000000000001,
+          "gpu_seconds_per_question": 0.48558263476395863
+        },
+        {
+          "local_share": 0.22,
+          "accuracy": 0.7546666666666667,
+          "random_routing_accuracy": 0.7173866666666667,
+          "gpu_seconds_per_question": 0.47454877271935986
+        },
+        {
+          "local_share": 0.24,
+          "accuracy": 0.7526666666666667,
+          "random_routing_accuracy": 0.7135733333333334,
+          "gpu_seconds_per_question": 0.4635149106747611
+        },
+        {
+          "local_share": 0.26,
+          "accuracy": 0.752,
+          "random_routing_accuracy": 0.70976,
+          "gpu_seconds_per_question": 0.45248104863016236
+        },
+        {
+          "local_share": 0.28,
+          "accuracy": 0.7486666666666667,
+          "random_routing_accuracy": 0.7059466666666667,
+          "gpu_seconds_per_question": 0.4414471865855636
+        },
+        {
+          "local_share": 0.3,
+          "accuracy": 0.7453333333333333,
+          "random_routing_accuracy": 0.7021333333333333,
+          "gpu_seconds_per_question": 0.4304133245409648
+        },
+        {
+          "local_share": 0.32,
+          "accuracy": 0.74,
+          "random_routing_accuracy": 0.6983199999999999,
+          "gpu_seconds_per_question": 0.41937946249636604
+        },
+        {
+          "local_share": 0.34,
+          "accuracy": 0.736,
+          "random_routing_accuracy": 0.6945066666666666,
+          "gpu_seconds_per_question": 0.40834560045176727
+        },
+        {
+          "local_share": 0.36,
+          "accuracy": 0.732,
+          "random_routing_accuracy": 0.6906933333333333,
+          "gpu_seconds_per_question": 0.3973117384071686
+        },
+        {
+          "local_share": 0.38,
+          "accuracy": 0.7286666666666667,
+          "random_routing_accuracy": 0.6868799999999999,
+          "gpu_seconds_per_question": 0.3862778763625698
+        },
+        {
+          "local_share": 0.4,
+          "accuracy": 0.724,
+          "random_routing_accuracy": 0.6830666666666666,
+          "gpu_seconds_per_question": 0.37524401431797105
+        },
+        {
+          "local_share": 0.42,
+          "accuracy": 0.7246666666666667,
+          "random_routing_accuracy": 0.6792533333333334,
+          "gpu_seconds_per_question": 0.36421015227337233
+        },
+        {
+          "local_share": 0.44,
+          "accuracy": 0.7193333333333334,
+          "random_routing_accuracy": 0.67544,
+          "gpu_seconds_per_question": 0.35317629022877356
+        },
+        {
+          "local_share": 0.46,
+          "accuracy": 0.7146666666666667,
+          "random_routing_accuracy": 0.6716266666666667,
+          "gpu_seconds_per_question": 0.34214242818417484
+        },
+        {
+          "local_share": 0.48,
+          "accuracy": 0.7106666666666667,
+          "random_routing_accuracy": 0.6678133333333334,
+          "gpu_seconds_per_question": 0.33110856613957607
+        },
+        {
+          "local_share": 0.5,
+          "accuracy": 0.708,
+          "random_routing_accuracy": 0.6639999999999999,
+          "gpu_seconds_per_question": 0.3200747040949773
+        },
+        {
+          "local_share": 0.52,
+          "accuracy": 0.7033333333333334,
+          "random_routing_accuracy": 0.6601866666666667,
+          "gpu_seconds_per_question": 0.3090408420503785
+        },
+        {
+          "local_share": 0.54,
+          "accuracy": 0.6973333333333334,
+          "random_routing_accuracy": 0.6563733333333333,
+          "gpu_seconds_per_question": 0.29800698000577974
+        },
+        {
+          "local_share": 0.56,
+          "accuracy": 0.6946666666666667,
+          "random_routing_accuracy": 0.65256,
+          "gpu_seconds_per_question": 0.28697311796118097
+        },
+        {
+          "local_share": 0.58,
+          "accuracy": 0.6873333333333334,
+          "random_routing_accuracy": 0.6487466666666667,
+          "gpu_seconds_per_question": 0.2759392559165823
+        },
+        {
+          "local_share": 0.6,
+          "accuracy": 0.6813333333333333,
+          "random_routing_accuracy": 0.6449333333333334,
+          "gpu_seconds_per_question": 0.26490539387198353
+        },
+        {
+          "local_share": 0.62,
+          "accuracy": 0.6733333333333333,
+          "random_routing_accuracy": 0.64112,
+          "gpu_seconds_per_question": 0.25387153182738476
+        },
+        {
+          "local_share": 0.64,
+          "accuracy": 0.6666666666666666,
+          "random_routing_accuracy": 0.6373066666666667,
+          "gpu_seconds_per_question": 0.24283766978278598
+        },
+        {
+          "local_share": 0.66,
+          "accuracy": 0.664,
+          "random_routing_accuracy": 0.6334933333333332,
+          "gpu_seconds_per_question": 0.2318038077381872
+        },
+        {
+          "local_share": 0.68,
+          "accuracy": 0.6586666666666666,
+          "random_routing_accuracy": 0.62968,
+          "gpu_seconds_per_question": 0.2207699456935885
+        },
+        {
+          "local_share": 0.7,
+          "accuracy": 0.6513333333333333,
+          "random_routing_accuracy": 0.6258666666666667,
+          "gpu_seconds_per_question": 0.20973608364898977
+        },
+        {
+          "local_share": 0.72,
+          "accuracy": 0.6446666666666667,
+          "random_routing_accuracy": 0.6220533333333333,
+          "gpu_seconds_per_question": 0.198702221604391
+        },
+        {
+          "local_share": 0.74,
+          "accuracy": 0.6406666666666667,
+          "random_routing_accuracy": 0.61824,
+          "gpu_seconds_per_question": 0.18766835955979222
+        },
+        {
+          "local_share": 0.76,
+          "accuracy": 0.6353333333333333,
+          "random_routing_accuracy": 0.6144266666666667,
+          "gpu_seconds_per_question": 0.17663449751519344
+        },
+        {
+          "local_share": 0.78,
+          "accuracy": 0.6273333333333333,
+          "random_routing_accuracy": 0.6106133333333333,
+          "gpu_seconds_per_question": 0.1656006354705947
+        },
+        {
+          "local_share": 0.8,
+          "accuracy": 0.6193333333333333,
+          "random_routing_accuracy": 0.6068,
+          "gpu_seconds_per_question": 0.15456677342599595
+        },
+        {
+          "local_share": 0.82,
+          "accuracy": 0.6126666666666667,
+          "random_routing_accuracy": 0.6029866666666667,
+          "gpu_seconds_per_question": 0.14353291138139723
+        },
+        {
+          "local_share": 0.84,
+          "accuracy": 0.6086666666666667,
+          "random_routing_accuracy": 0.5991733333333333,
+          "gpu_seconds_per_question": 0.13249904933679846
+        },
+        {
+          "local_share": 0.86,
+          "accuracy": 0.6026666666666667,
+          "random_routing_accuracy": 0.59536,
+          "gpu_seconds_per_question": 0.1214651872921997
+        },
+        {
+          "local_share": 0.88,
+          "accuracy": 0.6013333333333334,
+          "random_routing_accuracy": 0.5915466666666667,
+          "gpu_seconds_per_question": 0.11043132524760094
+        },
+        {
+          "local_share": 0.9,
+          "accuracy": 0.5973333333333334,
+          "random_routing_accuracy": 0.5877333333333333,
+          "gpu_seconds_per_question": 0.09939746320300218
+        },
+        {
+          "local_share": 0.92,
+          "accuracy": 0.5886666666666667,
+          "random_routing_accuracy": 0.58392,
+          "gpu_seconds_per_question": 0.08836360115840342
+        },
+        {
+          "local_share": 0.94,
+          "accuracy": 0.5886666666666667,
+          "random_routing_accuracy": 0.5801066666666667,
+          "gpu_seconds_per_question": 0.07732973911380471
+        },
+        {
+          "local_share": 0.96,
+          "accuracy": 0.5813333333333334,
+          "random_routing_accuracy": 0.5762933333333333,
+          "gpu_seconds_per_question": 0.06629587706920595
+        },
+        {
+          "local_share": 0.98,
+          "accuracy": 0.576,
+          "random_routing_accuracy": 0.57248,
+          "gpu_seconds_per_question": 0.055262015024607175
+        },
+        {
+          "local_share": 1.0,
+          "accuracy": 0.5686666666666667,
+          "random_routing_accuracy": 0.5686666666666667,
+          "gpu_seconds_per_question": 0.044228152980008414
+        }
+      ]
+    },
+    "strategyqa": {
+      "n": {
+        "tune": 300,
+        "calibration": 1302,
+        "test": 687
+      },
+      "temperature": 8.262290720112047,
+      "small_accuracy": 0.604075691411936,
+      "larger_accuracy": 0.6914119359534207,
+      "break_even_local_share": 0.12415658598534848,
+      "coverage": {
+        "0.05": {
+          "target": 0.95,
+          "test_coverage": 0.9374090247452693,
+          "expected_95pct_range": [
+            0.9286754002911208,
+            0.9694323144104804
+          ],
+          "inside_range": true,
+          "mean_set_size": 1.7336244541484715,
+          "empty_sets": 0.0
+        },
+        "0.1": {
+          "target": 0.9,
+          "test_coverage": 0.8879184861717613,
+          "expected_95pct_range": [
+            0.8719068413391557,
+            0.9272197962154294
+          ],
+          "inside_range": true,
+          "mean_set_size": 1.5924308588064047,
+          "empty_sets": 0.0
+        }
+      },
+      "singleton_router": {
+        "0.05": {
+          "local_share": 0.2663755458515284,
+          "accuracy": 0.6885007278020379,
+          "accuracy_vs_all_larger": -0.002911208151382824,
+          "accuracy_vs_all_larger_se": 0.005044809961168947,
+          "regret": 0.010189228529839884,
+          "regret_ci95": [
+            0.00410613631583327,
+            0.02088043690369785
+          ],
+          "local_and_wrong": 0.06259097525473072,
+          "error_among_local": 0.23497267759562843,
+          "random_routing_accuracy": 0.6681476961410601,
+          "gpu_seconds_per_question": 0.32828787431998446,
+          "cost_vs_all_larger": -0.14221895986617983
+        },
+        "0.1": {
+          "local_share": 0.40756914119359533,
+          "accuracy": 0.6841339155749636,
+          "accuracy_vs_all_larger": -0.00727802037845706,
+          "accuracy_vs_all_larger_se": 0.007839455845341058,
+          "regret": 0.024745269286754003,
+          "regret_ci95": [
+            0.014479605598637006,
+            0.039324663110561174
+          ],
+          "local_and_wrong": 0.11208151382823872,
+          "error_among_local": 0.275,
+          "random_routing_accuracy": 0.6558163777705739,
+          "gpu_seconds_per_question": 0.2742506047678247,
+          "cost_vs_all_larger": -0.2834125552082468
+        }
+      },
+      "regret_router": {
+        "0.01": {
+          "threshold": 0.7300212193470873,
+          "local_share": 0.19796215429403202,
+          "accuracy": 0.6899563318777293,
+          "accuracy_vs_all_larger": -0.001455604075691412,
+          "accuracy_vs_all_larger_se": 0.003256726968443204,
+          "regret": 0.004366812227074236,
+          "regret_ci95": [
+            0.0009014485950346537,
+            0.012708210140190856
+          ],
+          "local_and_wrong": 0.04512372634643377,
+          "error_among_local": 0.22794117647058823,
+          "random_routing_accuracy": 0.674122664836038,
+          "gpu_seconds_per_question": 0.3544708812163918,
+          "cost_vs_all_larger": -0.07380556830868346
+        },
+        "0.02": {
+          "threshold": 0.6999842112380651,
+          "local_share": 0.314410480349345,
+          "accuracy": 0.6841339155749636,
+          "accuracy_vs_all_larger": -0.00727802037845706,
+          "accuracy_vs_all_larger_se": 0.005999550481961513,
+          "regret": 0.01601164483260553,
+          "regret_ci95": [
+            0.008019352993447396,
+            0.028468317618356907
+          ],
+          "local_and_wrong": 0.08151382823871907,
+          "error_among_local": 0.25925925925925924,
+          "random_routing_accuracy": 0.6639525053552245,
+          "gpu_seconds_per_question": 0.3099040609671878,
+          "cost_vs_all_larger": -0.19025389436399653
+        },
+        "0.05": {
+          "threshold": 0.6442393870741313,
+          "local_share": 0.512372634643377,
+          "accuracy": 0.6710334788937409,
+          "accuracy_vs_all_larger": -0.020378457059679767,
+          "accuracy_vs_all_larger_se": 0.010270746072556508,
+          "regret": 0.046579330422125184,
+          "regret_ci95": [
+            0.03207509535928413,
+            0.06512258307273423
+          ],
+          "local_and_wrong": 0.15283842794759825,
+          "error_among_local": 0.29829545454545453,
+          "random_routing_accuracy": 0.6466632342378419,
+          "gpu_seconds_per_question": 0.23414046654354115,
+          "cost_vs_all_larger": -0.3882160486580285
+        },
+        "0.1": {
+          "threshold": 0.5676627599003217,
+          "local_share": 0.8020378457059679,
+          "accuracy": 0.6331877729257642,
+          "accuracy_vs_all_larger": -0.05822416302765648,
+          "accuracy_vs_all_larger_se": 0.014973990424526833,
+          "regret": 0.10771470160116449,
+          "regret_ci95": [
+            0.08553000536945832,
+            0.1333325756218809
+          ],
+          "local_and_wrong": 0.30131004366812225,
+          "error_among_local": 0.37568058076225047,
+          "random_routing_accuracy": 0.6213649625293187,
+          "gpu_seconds_per_question": 0.12328050117364636,
+          "cost_vs_all_larger": -0.6778812597206194
+        }
+      },
+      "naive_threshold": {
+        "0.01": {
+          "local_share": 0.5429403202328966,
+          "accuracy": 0.6681222707423581,
+          "accuracy_vs_all_larger": -0.023289665211062592,
+          "accuracy_vs_all_larger_se": 0.010667258124357945,
+          "regret": 0.050946142649199416,
+          "regret_ci95": [
+            0.035738907467660654,
+            0.07014448770960084
+          ],
+          "local_and_wrong": 0.1703056768558952,
+          "error_among_local": 0.3136729222520107,
+          "random_routing_accuracy": 0.6439935673741284,
+          "gpu_seconds_per_question": 0.2224416762281251,
+          "cost_vs_all_larger": -0.4187837342475481
+        },
+        "0.02": {
+          "local_share": 0.6273653566229985,
+          "accuracy": 0.6521106259097526,
+          "accuracy_vs_all_larger": -0.039301310043668124,
+          "accuracy_vs_all_larger_se": 0.012006563332149616,
+          "regret": 0.06986899563318777,
+          "regret_ci95": [
+            0.05196183773868738,
+            0.09157157054753112
+          ],
+          "local_and_wrong": 0.21106259097525473,
+          "error_among_local": 0.33642691415313225,
+          "random_routing_accuracy": 0.6366202017505387,
+          "gpu_seconds_per_question": 0.19013073154745225,
+          "cost_vs_all_larger": -0.50320877063765
+        },
+        "0.05": {
+          "local_share": 0.7190684133915575,
+          "accuracy": 0.6419213973799127,
+          "accuracy_vs_all_larger": -0.049490538573508006,
+          "accuracy_vs_all_larger_se": 0.01353345090400308,
+          "regret": 0.08879184861717612,
+          "regret_ci95": [
+            0.06859845339833986,
+            0.11259641027667265
+          ],
+          "local_and_wrong": 0.2561863173216885,
+          "error_among_local": 0.3562753036437247,
+          "random_routing_accuracy": 0.6286112011593982,
+          "gpu_seconds_per_question": 0.15503436060120415,
+          "cost_vs_all_larger": -0.594911827406209
+        },
+        "0.1": {
+          "local_share": 0.8020378457059679,
+          "accuracy": 0.6331877729257642,
+          "accuracy_vs_all_larger": -0.05822416302765648,
+          "accuracy_vs_all_larger_se": 0.014973990424526833,
+          "regret": 0.10771470160116449,
+          "regret_ci95": [
+            0.08553000536945832,
+            0.1333325756218809
+          ],
+          "local_and_wrong": 0.30131004366812225,
+          "error_among_local": 0.37568058076225047,
+          "random_routing_accuracy": 0.6213649625293187,
+          "gpu_seconds_per_question": 0.12328050117364636,
+          "cost_vs_all_larger": -0.6778812597206194
+        }
+      },
+      "selective_router": {
+        "0.05": {
+          "threshold": 1.0,
+          "delta": 0.1,
+          "local_share": 0.0,
+          "accuracy": 0.6914119359534207,
+          "accuracy_vs_all_larger": 0.0,
+          "accuracy_vs_all_larger_se": 0.0,
+          "regret": 0.0,
+          "regret_ci95": [
+            0.0,
+            0.005355157713360306
+          ],
+          "local_and_wrong": 0.0,
+          "error_among_local": null,
+          "random_routing_accuracy": 0.6914119359534207,
+          "gpu_seconds_per_question": 0.43023447564003847,
+          "cost_vs_all_larger": 0.1241565859853484
+        },
+        "0.1": {
+          "threshold": 1.0,
+          "delta": 0.1,
+          "local_share": 0.0,
+          "accuracy": 0.6914119359534207,
+          "accuracy_vs_all_larger": 0.0,
+          "accuracy_vs_all_larger_se": 0.0,
+          "regret": 0.0,
+          "regret_ci95": [
+            0.0,
+            0.005355157713360306
+          ],
+          "local_and_wrong": 0.0,
+          "error_among_local": null,
+          "random_routing_accuracy": 0.6914119359534207,
+          "gpu_seconds_per_question": 0.43023447564003847,
+          "cost_vs_all_larger": 0.1241565859853484
+        },
+        "0.2": {
+          "threshold": 1.0,
+          "delta": 0.1,
+          "local_share": 0.0,
+          "accuracy": 0.6914119359534207,
+          "accuracy_vs_all_larger": 0.0,
+          "accuracy_vs_all_larger_se": 0.0,
+          "regret": 0.0,
+          "regret_ci95": [
+            0.0,
+            0.005355157713360306
+          ],
+          "local_and_wrong": 0.0,
+          "error_among_local": null,
+          "random_routing_accuracy": 0.6914119359534207,
+          "gpu_seconds_per_question": 0.43023447564003847,
+          "cost_vs_all_larger": 0.1241565859853484
+        }
+      },
+      "resplits": {
+        "n_resplits": 1000,
+        "coverage": {
+          "0.05": {
+            "target": 0.95,
+            "mean": 0.9502678311499271,
+            "sd": 0.010869225170579096,
+            "share_of_splits_below_target": 0.472
+          },
+          "0.1": {
+            "target": 0.9,
+            "mean": 0.9006608442503639,
+            "sd": 0.014318253090906438,
+            "share_of_splits_below_target": 0.48
+          }
+        },
+        "regret": {
+          "0.01": {
+            "target": 0.01,
+            "mean": 0.00983697234352256,
+            "sd": 0.004851211093267665
+          },
+          "0.02": {
+            "target": 0.02,
+            "mean": 0.019800582241630272,
+            "sd": 0.006776519555298171
+          },
+          "0.05": {
+            "target": 0.05,
+            "mean": 0.0497292576419214,
+            "sd": 0.010175401722674683
+          },
+          "0.1": {
+            "target": 0.1,
+            "mean": 0.0992197962154294,
+            "sd": 0.014264704867225746
+          }
+        }
+      },
+      "frontier": [
+        {
+          "local_share": 0.0,
+          "accuracy": 0.6914119359534207,
+          "random_routing_accuracy": 0.6914119359534207,
+          "gpu_seconds_per_question": 0.43023447564003847
+        },
+        {
+          "local_share": 0.0,
+          "accuracy": 0.6914119359534207,
+          "random_routing_accuracy": 0.6914119359534207,
+          "gpu_seconds_per_question": 0.43023447564003847
+        },
+        {
+          "local_share": 0.018922852983988356,
+          "accuracy": 0.6914119359534207,
+          "random_routing_accuracy": 0.6897592850377885,
+          "gpu_seconds_per_question": 0.4229923673495428
+        },
+        {
+          "local_share": 0.03784570596797671,
+          "accuracy": 0.6914119359534207,
+          "random_routing_accuracy": 0.6881066341221563,
+          "gpu_seconds_per_question": 0.41575025905904717
+        },
+        {
+          "local_share": 0.056768558951965066,
+          "accuracy": 0.6928675400291121,
+          "random_routing_accuracy": 0.6864539832065242,
+          "gpu_seconds_per_question": 0.40850815076855157
+        },
+        {
+          "local_share": 0.07423580786026202,
+          "accuracy": 0.6914119359534207,
+          "random_routing_accuracy": 0.6849284592844022,
+          "gpu_seconds_per_question": 0.40182312773117096
+        },
+        {
+          "local_share": 0.09461426491994178,
+          "accuracy": 0.6914119359534207,
+          "random_routing_accuracy": 0.6831486813752599,
+          "gpu_seconds_per_question": 0.39402393418756027
+        },
+        {
+          "local_share": 0.11353711790393013,
+          "accuracy": 0.6914119359534207,
+          "random_routing_accuracy": 0.6814960304596276,
+          "gpu_seconds_per_question": 0.3867818258970646
+        },
+        {
+          "local_share": 0.1324599708879185,
+          "accuracy": 0.6928675400291121,
+          "random_routing_accuracy": 0.6798433795439954,
+          "gpu_seconds_per_question": 0.37953971760656896
+        },
+        {
+          "local_share": 0.15138282387190685,
+          "accuracy": 0.6928675400291121,
+          "random_routing_accuracy": 0.6781907286283633,
+          "gpu_seconds_per_question": 0.37229760931607336
+        },
+        {
+          "local_share": 0.1703056768558952,
+          "accuracy": 0.6928675400291121,
+          "random_routing_accuracy": 0.6765380777127311,
+          "gpu_seconds_per_question": 0.3650555010255777
+        },
+        {
+          "local_share": 0.18922852983988356,
+          "accuracy": 0.6914119359534207,
+          "random_routing_accuracy": 0.674885426797099,
+          "gpu_seconds_per_question": 0.35781339273508206
+        },
+        {
+          "local_share": 0.2081513828238719,
+          "accuracy": 0.6899563318777293,
+          "random_routing_accuracy": 0.6732327758814668,
+          "gpu_seconds_per_question": 0.3505712844445864
+        },
+        {
+          "local_share": 0.22707423580786026,
+          "accuracy": 0.6885007278020379,
+          "random_routing_accuracy": 0.6715801249658346,
+          "gpu_seconds_per_question": 0.3433291761540908
+        },
+        {
+          "local_share": 0.24599708879184862,
+          "accuracy": 0.6885007278020379,
+          "random_routing_accuracy": 0.6699274740502025,
+          "gpu_seconds_per_question": 0.33608706786359516
+        },
+        {
+          "local_share": 0.264919941775837,
+          "accuracy": 0.6885007278020379,
+          "random_routing_accuracy": 0.6682748231345703,
+          "gpu_seconds_per_question": 0.3288449595730995
+        },
+        {
+          "local_share": 0.2838427947598253,
+          "accuracy": 0.6885007278020379,
+          "random_routing_accuracy": 0.666622172218938,
+          "gpu_seconds_per_question": 0.32160285128260385
+        },
+        {
+          "local_share": 0.3027656477438137,
+          "accuracy": 0.6870451237263464,
+          "random_routing_accuracy": 0.664969521303306,
+          "gpu_seconds_per_question": 0.31436074299210826
+        },
+        {
+          "local_share": 0.32168850072780203,
+          "accuracy": 0.6841339155749636,
+          "random_routing_accuracy": 0.6633168703876737,
+          "gpu_seconds_per_question": 0.30711863470161255
+        },
+        {
+          "local_share": 0.3406113537117904,
+          "accuracy": 0.6870451237263464,
+          "random_routing_accuracy": 0.6616642194720416,
+          "gpu_seconds_per_question": 0.29987652641111695
+        },
+        {
+          "local_share": 0.35953420669577874,
+          "accuracy": 0.6841339155749636,
+          "random_routing_accuracy": 0.6600115685564094,
+          "gpu_seconds_per_question": 0.2926344181206213
+        },
+        {
+          "local_share": 0.3784570596797671,
+          "accuracy": 0.6826783114992722,
+          "random_routing_accuracy": 0.6583589176407773,
+          "gpu_seconds_per_question": 0.28539230983012565
+        },
+        {
+          "local_share": 0.39737991266375544,
+          "accuracy": 0.6826783114992722,
+          "random_routing_accuracy": 0.6567062667251451,
+          "gpu_seconds_per_question": 0.27815020153963005
+        },
+        {
+          "local_share": 0.4163027656477438,
+          "accuracy": 0.6841339155749636,
+          "random_routing_accuracy": 0.6550536158095129,
+          "gpu_seconds_per_question": 0.2709080932491344
+        },
+        {
+          "local_share": 0.43522561863173215,
+          "accuracy": 0.6783114992721979,
+          "random_routing_accuracy": 0.6534009648938808,
+          "gpu_seconds_per_question": 0.26366598495863874
+        },
+        {
+          "local_share": 0.45414847161572053,
+          "accuracy": 0.6754002911208151,
+          "random_routing_accuracy": 0.6517483139782485,
+          "gpu_seconds_per_question": 0.2564238766681431
+        },
+        {
+          "local_share": 0.47307132459970885,
+          "accuracy": 0.6768558951965066,
+          "random_routing_accuracy": 0.6500956630626163,
+          "gpu_seconds_per_question": 0.24918176837764747
+        },
+        {
+          "local_share": 0.49199417758369723,
+          "accuracy": 0.6754002911208151,
+          "random_routing_accuracy": 0.6484430121469842,
+          "gpu_seconds_per_question": 0.24193966008715184
+        },
+        {
+          "local_share": 0.5109170305676856,
+          "accuracy": 0.6710334788937409,
+          "random_routing_accuracy": 0.6467903612313521,
+          "gpu_seconds_per_question": 0.2346975517966562
+        },
+        {
+          "local_share": 0.529839883551674,
+          "accuracy": 0.6724890829694323,
+          "random_routing_accuracy": 0.6451377103157199,
+          "gpu_seconds_per_question": 0.22745544350616054
+        },
+        {
+          "local_share": 0.5487627365356623,
+          "accuracy": 0.6666666666666666,
+          "random_routing_accuracy": 0.6434850594000877,
+          "gpu_seconds_per_question": 0.2202133352156649
+        },
+        {
+          "local_share": 0.5676855895196506,
+          "accuracy": 0.6622998544395924,
+          "random_routing_accuracy": 0.6418324084844556,
+          "gpu_seconds_per_question": 0.21297122692516926
+        },
+        {
+          "local_share": 0.586608442503639,
+          "accuracy": 0.6579330422125182,
+          "random_routing_accuracy": 0.6401797575688234,
+          "gpu_seconds_per_question": 0.20572911863467364
+        },
+        {
+          "local_share": 0.6055312954876274,
+          "accuracy": 0.6550218340611353,
+          "random_routing_accuracy": 0.6385271066531912,
+          "gpu_seconds_per_question": 0.19848701034417798
+        },
+        {
+          "local_share": 0.6244541484716157,
+          "accuracy": 0.653566229985444,
+          "random_routing_accuracy": 0.636874455737559,
+          "gpu_seconds_per_question": 0.19124490205368233
+        },
+        {
+          "local_share": 0.6433770014556041,
+          "accuracy": 0.6491994177583698,
+          "random_routing_accuracy": 0.6352218048219269,
+          "gpu_seconds_per_question": 0.1840027937631867
+        },
+        {
+          "local_share": 0.6622998544395924,
+          "accuracy": 0.653566229985444,
+          "random_routing_accuracy": 0.6335691539062948,
+          "gpu_seconds_per_question": 0.17676068547269108
+        },
+        {
+          "local_share": 0.6812227074235808,
+          "accuracy": 0.6477438136826783,
+          "random_routing_accuracy": 0.6319165029906625,
+          "gpu_seconds_per_question": 0.1695185771821954
+        },
+        {
+          "local_share": 0.7001455604075691,
+          "accuracy": 0.6448326055312955,
+          "random_routing_accuracy": 0.6302638520750303,
+          "gpu_seconds_per_question": 0.16227646889169978
+        },
+        {
+          "local_share": 0.7190684133915575,
+          "accuracy": 0.6419213973799127,
+          "random_routing_accuracy": 0.6286112011593982,
+          "gpu_seconds_per_question": 0.15503436060120415
+        },
+        {
+          "local_share": 0.7379912663755459,
+          "accuracy": 0.6404657933042213,
+          "random_routing_accuracy": 0.626958550243766,
+          "gpu_seconds_per_question": 0.14779225231070847
+        },
+        {
+          "local_share": 0.7569141193595342,
+          "accuracy": 0.636098981077147,
+          "random_routing_accuracy": 0.6253058993281339,
+          "gpu_seconds_per_question": 0.14055014402021285
+        },
+        {
+          "local_share": 0.7758369723435226,
+          "accuracy": 0.6317321688500728,
+          "random_routing_accuracy": 0.6236532484125017,
+          "gpu_seconds_per_question": 0.13330803572971722
+        },
+        {
+          "local_share": 0.7947598253275109,
+          "accuracy": 0.6317321688500728,
+          "random_routing_accuracy": 0.6220005974968695,
+          "gpu_seconds_per_question": 0.1260659274392216
+        },
+        {
+          "local_share": 0.8136826783114993,
+          "accuracy": 0.6302765647743813,
+          "random_routing_accuracy": 0.6203479465812373,
+          "gpu_seconds_per_question": 0.11882381914872592
+        },
+        {
+          "local_share": 0.8326055312954876,
+          "accuracy": 0.62882096069869,
+          "random_routing_accuracy": 0.6186952956656052,
+          "gpu_seconds_per_question": 0.11158171085823029
+        },
+        {
+          "local_share": 0.851528384279476,
+          "accuracy": 0.6273653566229985,
+          "random_routing_accuracy": 0.617042644749973,
+          "gpu_seconds_per_question": 0.10433960256773467
+        },
+        {
+          "local_share": 0.8704512372634643,
+          "accuracy": 0.6273653566229985,
+          "random_routing_accuracy": 0.6153899938343408,
+          "gpu_seconds_per_question": 0.09709749427723904
+        },
+        {
+          "local_share": 0.8879184861717613,
+          "accuracy": 0.6244541484716157,
+          "random_routing_accuracy": 0.6138644699122188,
+          "gpu_seconds_per_question": 0.09041247123985843
+        },
+        {
+          "local_share": 0.9082969432314411,
+          "accuracy": 0.61863173216885,
+          "random_routing_accuracy": 0.6120846920030765,
+          "gpu_seconds_per_question": 0.08261327769624774
+        },
+        {
+          "local_share": 0.9272197962154294,
+          "accuracy": 0.6215429403202329,
+          "random_routing_accuracy": 0.6104320410874443,
+          "gpu_seconds_per_question": 0.07537116940575211
+        },
+        {
+          "local_share": 0.9446870451237264,
+          "accuracy": 0.6215429403202329,
+          "random_routing_accuracy": 0.6089065171653223,
+          "gpu_seconds_per_question": 0.0686861463683715
+        },
+        {
+          "local_share": 0.9650655021834061,
+          "accuracy": 0.6142649199417758,
+          "random_routing_accuracy": 0.6071267392561799,
+          "gpu_seconds_per_question": 0.06088695282476081
+        },
+        {
+          "local_share": 0.9839883551673945,
+          "accuracy": 0.6098981077147017,
+          "random_routing_accuracy": 0.6054740883405477,
+          "gpu_seconds_per_question": 0.05364484453426518
+        },
+        {
+          "local_share": 1.0,
+          "accuracy": 0.604075691411936,
+          "random_routing_accuracy": 0.604075691411936,
+          "gpu_seconds_per_question": 0.047516906749999636
+        }
+      ]
+    }
+  },
+  "shift": [
+    {
+      "calibrated_on": "medqa",
+      "tested_on": "mmlu",
+      "coverage": {
+        "0.05": {
+          "target": 0.95,
+          "test_coverage": 0.944
+        },
+        "0.1": {
+          "target": 0.9,
+          "test_coverage": 0.9146666666666666
+        }
+      },
+      "regret": {
+        "0.01": {
+          "target": 0.01,
+          "test_regret": 0.02666666666666667,
+          "test_regret_ci95": [
+            0.019117869613299903,
+            0.03613674069767682
+          ],
+          "local_share_on_source_calibration": 0.106,
+          "local_share_on_target": 0.33
+        },
+        "0.02": {
+          "target": 0.02,
+          "test_regret": 0.03933333333333333,
+          "test_regret_ci95": [
+            0.030074710968819255,
+            0.05044616448540952
+          ],
+          "local_share_on_source_calibration": 0.1595,
+          "local_share_on_target": 0.382
+        },
+        "0.05": {
+          "target": 0.05,
+          "test_regret": 0.06266666666666666,
+          "test_regret_ci95": [
+            0.05093457162434613,
+            0.07614464889190978
+          ],
+          "local_share_on_source_calibration": 0.2875,
+          "local_share_on_target": 0.4613333333333333
+        },
+        "0.1": {
+          "target": 0.1,
+          "test_regret": 0.10133333333333333,
+          "test_regret_ci95": [
+            0.08652056078535095,
+            0.11772705969184845
+          ],
+          "local_share_on_source_calibration": 0.4675,
+          "local_share_on_target": 0.5826666666666667
+        }
+      }
+    },
+    {
+      "calibrated_on": "mmlu",
+      "tested_on": "medqa",
+      "coverage": {
+        "0.05": {
+          "target": 0.95,
+          "test_coverage": 0.969363707776905
+        },
+        "0.1": {
+          "target": 0.9,
+          "test_coverage": 0.8939512961508248
+        }
+      },
+      "regret": {
+        "0.01": {
+          "target": 0.01,
+          "test_regret": 0.003142183817753339,
+          "test_regret_ci95": [
+            0.0008567824860727868,
+            0.008025533805741747
+          ],
+          "local_share_on_source_calibration": 0.1935,
+          "local_share_on_target": 0.029065200314218383
+        },
+        "0.02": {
+          "target": 0.02,
+          "test_regret": 0.01021209740769835,
+          "test_regret_ci95": [
+            0.005448400568711795,
+            0.017399689064745514
+          ],
+          "local_share_on_source_calibration": 0.278,
+          "local_share_on_target": 0.08248232521602514
+        },
+        "0.05": {
+          "target": 0.05,
+          "test_regret": 0.051846032992930086,
+          "test_regret_ci95": [
+            0.04032135458492094,
+            0.0654916247633119
+          ],
+          "local_share_on_source_calibration": 0.4455,
+          "local_share_on_target": 0.28436763550667715
+        },
+        "0.1": {
+          "target": 0.1,
+          "test_regret": 0.11468970934799685,
+          "test_regret_ci95": [
+            0.09769794437438717,
+            0.13348300328196874
+          ],
+          "local_share_on_source_calibration": 0.618,
+          "local_share_on_target": 0.5467399842890809
+        }
+      }
+    }
+  ]
+}
