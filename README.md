@@ -107,3 +107,16 @@ model differs from the calibration run, so serving on a CPU with thresholds from
 Conformal routing between models is not new. [Conformal Cascade](https://arxiv.org/abs/2607.25018) keeps a question on the small
 model when its prediction set has one answer; that rule is included here as a baseline. Threshold selection uses
 [Learn then Test](https://arxiv.org/abs/2110.01052) and conformal risk control.
+
+## Dataset credits
+
+`results/scores.jsonl` holds question IDs, correct-answer labels and model scores. It contains no question or answer text. The questions
+are downloaded from the Hugging Face copies below when the benchmark runs.
+
+| Dataset | Authors | Original source | Copy used |
+|---|---|---|---|
+| MedQA | [Jin et al., 2020](https://arxiv.org/abs/2009.13081) | [jind11/MedQA](https://github.com/jind11/MedQA), MIT, Copyright (c) 2022 Di Jin | [GBaker/MedQA-USMLE-4-options](https://huggingface.co/datasets/GBaker/MedQA-USMLE-4-options), listed as CC BY 4.0 |
+| MMLU | [Hendrycks et al., 2021](https://arxiv.org/abs/2009.03300) | [hendrycks/test](https://github.com/hendrycks/test), MIT, Copyright (c) 2020 Dan Hendrycks | [cais/mmlu](https://huggingface.co/datasets/cais/mmlu), listed as MIT |
+| StrategyQA | [Geva et al., 2021](https://arxiv.org/abs/2101.02235) | [eladsegal/strategyqa](https://github.com/eladsegal/strategyqa), MIT, Copyright (c) 2021 Elad Segal | [ChilleD/StrategyQA](https://huggingface.co/datasets/ChilleD/StrategyQA), listed as MIT |
+
+The questions were subsampled, de-duplicated and re-split for this benchmark. These licences cover the datasets, not this project's code.
