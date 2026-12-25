@@ -104,4 +104,5 @@ None of these used test accuracy, and no threshold, alpha, prompt, split or mode
 2. Model revisions are recorded and pinned.
 3. Batch size went from 16 to 8 after a smoke test on 180 questions, then to 4 after the full run peaked at 14.86 GB of reserved
    memory, over the 14 GB target. The published scores come from the run with batches of 8.
+   A full repeat with batches of 4 peaked at 12.76 GB. Its test results were seen but changed nothing except this note and the README.
 4. The benchmark ran on Colab, because the Kaggle weekly GPU quota was used up.

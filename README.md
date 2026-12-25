@@ -37,15 +37,17 @@ on 25 December 2026. The larger model is not a frontier model. All policies: [re
 - Local answers are often wrong: 33% of them on MedQA at alpha = 0.02. The router only limits how often that costs accuracy
   against the larger model. A local error rate of 20% or less could be certified on MMLU, but not on MedQA or StrategyQA.
 - Conformal calibration does not route better than a plain confidence threshold. At the same local share, the singleton-set rule and
-  the threshold are within 0.1 points. Calibration tells you which threshold to use.
+  the threshold are within 0.2 points. Calibration tells you which threshold to use.
 - Savings are modest because escalated questions pay for both models. Keeping under 7% (MedQA), 8% (MMLU) or 12% (StrategyQA)
   local costs more GPU time than using the larger model for everything.
 - The guarantee broke under shift. Calibrated on MedQA and tested on MMLU, regret was 2.7% against a 1% target. Coverage still looked
   fine (94.4% and 91.5%), so coverage alone would have missed it. The local share jumped from 11% to 33%, which can be seen without labels.
 - Both models may have seen these public benchmarks during training.
 
-**Memory.** The benchmark run used batches of 8 and peaked at 14.86 GB, over the 14 GB target. The default is now 4, which peaked at
-12.77 GB on the 48 longest questions at the same speed. The full run has not been repeated with batches of 4.
+**Memory.** With batches of 4, now the default, a full T4 run on 26 December 2026 peaked at 12.76 GB, under the 14 GB target. The larger
+model took 4,100 s instead of 3,704 s. The results above come from the earlier run with batches of 8, which peaked at 14.86 GB. Between the
+two runs the small model changed 17 of 10,062 answers and the larger model 44. At alpha = 0.02, accuracy moved by at most 0.2 points
+and the share kept local by at most 0.1. Only the printed summary of the second run was kept, not its scores.
 
 **Laptop CPU.** On 100 MedQA test questions, a Ryzen 7 8840HS in bfloat16 gave the same answer as the T4 every time and the same route
 98 times, at 1.05 s per question on average. Confidence differed by up to 0.022, enough to flip questions near the threshold, so
