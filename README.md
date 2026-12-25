@@ -97,6 +97,8 @@ $env:LARGER_BASE_URL = "http://localhost:11434/v1"
 $env:LARGER_MODEL = "your-model"
 ```
 
+This was checked against a real llama.cpp server running a 0.5B model: answers came back, and stopping the server gave a logged 502.
+
 Each response says whether the guarantee's conditions are met. They are not met if the small model, its precision, its device or the larger
 model differs from the calibration run, so serving on a CPU with thresholds from a T4 is reported as unmet.
 
