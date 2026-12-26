@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .conformal import ESCALATE_ALL, conformal_quantile, fit_temperature, regret_threshold, softmax
+from .conformal import conformal_quantile, fit_temperature, regret_threshold, softmax
 
 
 def load_scores(path):

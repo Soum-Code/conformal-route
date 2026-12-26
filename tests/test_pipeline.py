@@ -10,8 +10,8 @@ from conformal_route.scorer import PROMPT_ID
 
 META = {
     "prompt_id": PROMPT_ID,
-    "small": {"name": "small", "revision": "r1", "precision": "bfloat16", "latency": {d: {"mean_s": 0.1} for d in ("medqa", "mmlu")}},
-    "larger": {"name": "larger", "revision": "r2", "precision": "4bit", "latency": {d: {"mean_s": 1.0} for d in ("medqa", "mmlu")}},
+    "small": {"name": "small", "revision": "r1", "precision": "bfloat16", "latency": {d: {"mean_s": 0.1, "p95_s": 0.2} for d in ("medqa", "mmlu")}},
+    "larger": {"name": "larger", "revision": "r2", "precision": "4bit", "latency": {d: {"mean_s": 1.0, "p95_s": 1.5} for d in ("medqa", "mmlu")}},
 }
 
 
@@ -44,6 +44,7 @@ def test_benchmark_numbers_are_consistent(tmp_path):
     res = {"meta": META, "datasets": {"medqa": r}, "shift": [shift(rows, "medqa", "mmlu")]}
     json.dumps(res)
     assert "Regret control, alpha=0.02" in markdown(res)
+    assert "| All local | 100.0%" in markdown(res) and markdown(res).count("| 100 ms | -90% | yes |") == 1  # cheapest policy
     plot(res, tmp_path / "p.png")
 
 

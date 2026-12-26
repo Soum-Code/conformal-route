@@ -4,6 +4,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+from conformal_route import api
 from conformal_route.api import MockLarger, OpenAICompatibleLarger, create_app
 from conformal_route.scorer import PROMPT_ID
 
@@ -22,6 +23,8 @@ class FakeScorer:
         self.logits = logits
 
     def score(self, items):
+        if self.logits is None:
+            raise ValueError("non-finite logits")
         return [(self.logits, 1.0)]
 
 
@@ -45,8 +48,33 @@ def test_confident_question_stays_local_and_is_logged_without_its_text(tmp_path)
     assert (r["route"], r["answer"], r["answered_by"], r["prediction_set"]) == ("local", "C", "small", ["C"])
     assert r["guarantee"]["conditions_met"]
     (line,) = log_lines(tmp_path)
-    assert line["request_id"] == r["request_id"] and line["route"] == "local"
+    assert line["request_id"] == r["request_id"] and line["route"] == "local" and line["prediction_set"] == ["C"]
     assert "scurvy" not in json.dumps(line)
+
+
+def test_small_model_failure_is_a_logged_500(tmp_path):
+    assert client(tmp_path, None).post("/route", json=BODY).status_code == 500  # FakeScorer(None) raises
+    assert log_lines(tmp_path)[0]["error"] == "ValueError"
+
+
+@pytest.mark.parametrize("gpu, expected, met", [(True, ("cuda:0", "float16"), True), (False, ("cpu", "bfloat16"), False)])
+def test_service_uses_the_calibrated_device_when_it_can(tmp_path, monkeypatch, gpu, expected, met):
+    asked = []
+
+    def scorer(name, revision, dtype, device):
+        asked.append((device, dtype))
+        s = FakeScorer([0, 0, 5, 0])
+        s.device, s.precision = device, dtype
+        return s
+
+    (tmp_path / "config.json").write_text(json.dumps({**CONFIG, "small": {**CONFIG["small"], "precision": "float16"}}))
+    for k, v in {"ROUTER_CONFIG": tmp_path / "config.json", "ROUTER_LOG": tmp_path / "log.jsonl", "LARGER_BASE_URL": "http://test/v1", "LARGER_MODEL": "big"}.items():
+        monkeypatch.setenv(k, str(v))
+    monkeypatch.delenv("SMALL_DTYPE", raising=False)
+    monkeypatch.setattr("torch.cuda.is_available", lambda: gpu)
+    monkeypatch.setattr(api, "HFScorer", scorer)
+    r = TestClient(api.app_from_env()).post("/route", json=BODY).json()
+    assert asked == [expected] and r["guarantee"]["conditions_met"] == met
 
 
 def test_uncertain_question_escalates(tmp_path):

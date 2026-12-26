@@ -20,7 +20,7 @@ from typing import Annotated, Literal
 
 import httpx
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, StringConstraints, model_validator
 
 from .conformal import prediction_sets, softmax
 from .data import LETTERS
@@ -46,6 +46,7 @@ class Guarantee(BaseModel):
     statement: str
     conditions_met: bool
     unmet: list[str]
+    unverified: list[str]
 
 
 class RouteResponse(BaseModel):
@@ -87,7 +88,7 @@ class OpenAICompatibleLarger:
 
 
 def unmet_conditions(config, scorer, larger):
-    """Differences between this deployment and the calibration run. Any of them voids the guarantee."""
+    """Differences from the calibration run that the service can see. Any of them voids the guarantee."""
     out = []
     if (scorer.name, scorer.revision) != (config["small"]["name"], config["small"]["revision"]):
         out.append("the small model differs from the calibrated one")
@@ -112,6 +113,11 @@ def create_app(config, scorer, larger, log_path):
         ),
         conditions_met=not unmet,
         unmet=unmet,
+        unverified=[
+            f"live questions resemble the {config['dataset']} calibration questions",
+            "the larger model's revision and precision match the calibration run (only its name is checked)",
+            "the larger model's written reply matches its highest option score, which calibration used",
+        ],
     )
     log_path = Path(log_path)
     log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -131,19 +137,26 @@ def create_app(config, scorer, larger, log_path):
         if len(req.options) != config["n_options"]:
             raise HTTPException(422, f"this router is calibrated for {config['n_options']} options, got {len(req.options)}")
         start, letters = time.perf_counter(), list(req.options)
-        with model_lock:
-            logits, _ = scorer.score([{"question": req.question, "options": list(req.options.values())}])[0]
-        probs = softmax(logits, config["temperature"])
-        confidence = float(probs.max())
-        local = confidence > config["threshold"]
         record = {
             "request_id": uuid.uuid4().hex,
             "time": datetime.now(timezone.utc).isoformat(),
             "question_sha256": hashlib.sha256(req.question.encode()).hexdigest(),
-            "route": "local" if local else "escalate",
-            "confidence": confidence,
             "threshold": config["threshold"],
             "calibration_id": config["calibration_id"],
+        }
+        try:
+            with model_lock:
+                logits, _ = scorer.score([{"question": req.question, "options": list(req.options.values())}])[0]
+        except Exception as e:
+            log({**record, "route": None, "error": type(e).__name__, "latency_ms": 1000 * (time.perf_counter() - start)})
+            raise HTTPException(500, "the small model failed to score the question") from e
+        probs = softmax(logits, config["temperature"])
+        confidence = float(probs.max())
+        local = confidence > config["threshold"]
+        record |= {
+            "route": "local" if local else "escalate",
+            "confidence": confidence,
+            "prediction_set": [k for k, keep in zip(letters, prediction_sets(probs, config["set_quantile"])) if keep],
         }
         error = None
         try:
@@ -161,7 +174,7 @@ def create_app(config, scorer, larger, log_path):
             answered_by=scorer.name if local else larger.name,
             confidence=confidence,
             threshold=config["threshold"],
-            prediction_set=[k for k, keep in zip(letters, prediction_sets(probs, config["set_quantile"])) if keep],
+            prediction_set=record["prediction_set"],
             probabilities=dict(zip(letters, probs.tolist())),
             calibration_id=config["calibration_id"],
             guarantee=guarantee,
@@ -172,8 +185,11 @@ def create_app(config, scorer, larger, log_path):
 
 
 def app_from_env():
+    import torch
+
     config = json.loads(Path(os.environ.get("ROUTER_CONFIG", "router_config.json")).read_text())
     url = os.environ.get("LARGER_BASE_URL")
     larger = OpenAICompatibleLarger(url, os.environ["LARGER_MODEL"]) if url else MockLarger()
-    scorer = HFScorer(config["small"]["name"], config["small"]["revision"], dtype=os.environ.get("SMALL_DTYPE", "bfloat16"))
+    device, dtype = ("cuda:0", config["small"]["precision"]) if torch.cuda.is_available() else ("cpu", "bfloat16")
+    scorer = HFScorer(config["small"]["name"], config["small"]["revision"], os.environ.get("SMALL_DTYPE", dtype), device)
     return create_app(config, scorer, larger, os.environ.get("ROUTER_LOG", "logs/decisions.jsonl"))

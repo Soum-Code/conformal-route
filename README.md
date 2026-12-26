@@ -1,13 +1,14 @@
 # Conformal-Route
 
-A router for multiple-choice questions. A small local model answers when it is confident enough; everything else goes to a
+Sending every question to a large model is slow and expensive, and many questions do not need it. Conformal-Route is a router for
+multiple-choice questions. A small local model answers when it is confident enough; everything else goes to a
 larger model. The confidence threshold comes from calibration data and carries a stated guarantee:
 
 > Averaged over repeated calibrations, on questions like the calibration questions, routing loses at most alpha accuracy against
 > sending everything to the larger model.
 
 One particular threshold can lose somewhat more. The guarantee also does not cover a single answer, a subgroup, or questions unlike the calibration data. The mathematics, assumptions
-and leakage risks are in [docs/PLAN.md](docs/PLAN.md).
+and leakage risks are in [docs/PLAN.md](docs/PLAN.md). A short summary is in the [model card](MODEL_CARD.md).
 
 ## Results
 
@@ -20,7 +21,7 @@ on 25 December 2026. The larger model is not a frontier model. All policies: [re
 | MMLU | 56.9% | 75.9% | 74.7% (-1.3 pts) | 29.2% | -21% |
 | StrategyQA | 60.4% | 69.1% | 68.4% (-0.7 pts) | 31.4% | -19% |
 
-![Accuracy against share kept local](results/pareto.png)
+![Accuracy against GPU time per question](results/pareto.png)
 
 **What held**
 
@@ -32,8 +33,8 @@ on 25 December 2026. The larger model is not a frontier model. All policies: [re
 
 **What did not, or is weaker than it sounds**
 
-- The guarantee is an average over calibrations. At alpha = 2%, held-out regret was over 2% in about half of 500 resplits, and over 2.8 to
-  3.2% in 5% of them. On the single MMLU test split it was 12.1% against 10%.
+- The guarantee is an average over calibrations. At alpha = 2%, held-out regret was over 2% in 46 to 48% of 1,000 resplits, and over
+  2.8 to 3.2% in 5% of them. On the single MMLU test split it was 12.1% against 10%.
 - Local answers are often wrong: 33% of them on MedQA at alpha = 0.02. The router only limits how often that costs accuracy
   against the larger model. A local error rate of 20% or less could be certified on MMLU, but not on MedQA or StrategyQA.
 - Conformal calibration does not route better than a plain confidence threshold. At the same local share, the singleton-set rule and
@@ -56,14 +57,22 @@ the serving machine, and `score.py` currently runs only on a GPU.
 
 ## Run it (PowerShell)
 
-Install and test. No GPU or API key is needed:
+From a clean clone to an answered question. No GPU or API key is needed. The first start downloads about 3 GB of model weights:
 
 ```powershell
-pip install -e ".[test]"
-python -m pytest -q
+git clone https://github.com/Soum-Code/conformal-route.git
+cd conformal-route
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -e ".[test]"
+.\.venv\Scripts\python -m pytest -q
+$api = Start-Process .\.venv\Scripts\python -ArgumentList "-m uvicorn --factory conformal_route.api:app_from_env --port 8000" -PassThru -NoNewWindow
+do { Start-Sleep 2; $up = try { Invoke-RestMethod http://127.0.0.1:8000/health } catch { $null } } until ($up -or $api.HasExited)
+$body = @{ question = "Which vitamin deficiency causes scurvy?"; options = [ordered]@{ A = "Vitamin A"; B = "Vitamin B12"; C = "Vitamin C"; D = "Vitamin D" } } | ConvertTo-Json
+Invoke-RestMethod http://127.0.0.1:8000/route -Method Post -ContentType "application/json" -Body $body | ConvertTo-Json -Depth 4
+taskkill /PID $api.Id /T /F
 ```
 
-Run the benchmark on a T4. Either push a private Kaggle job:
+The commands below assume that environment is active (`.\.venv\Scripts\activate`). Run the benchmark on a T4. Either push a private Kaggle job:
 
 ```powershell
 python scripts/gpu_job.py --user YOUR_KAGGLE_NAME
@@ -101,8 +110,16 @@ $env:LARGER_MODEL = "your-model"
 
 This was checked against a real llama.cpp server running a 0.5B model: answers came back, and stopping the server gave a logged 502.
 
-Each response says whether the guarantee's conditions are met. They are not met if the small model, its precision, its device or the larger
-model differs from the calibration run, so serving on a CPU with thresholds from a T4 is reported as unmet.
+Or serve it from a container. It runs on the CPU, so it always reports the guarantee as unmet, and it has no authentication, so keep it local:
+
+```powershell
+docker build -t conformal-route .
+docker run --rm -p 127.0.0.1:8000:8000 -v conformal-route-models:/models conformal-route
+```
+
+The service uses a GPU when PyTorch finds one, in the calibrated precision. Each response says whether the guarantee's conditions are met. They are not met if the small model, its precision, its device or the larger
+model differs from the calibration run, so serving on a CPU with thresholds from a T4 is reported as unmet. Conditions the
+service cannot check, such as whether live questions resemble the calibration data, are listed under `unverified`.
 
 ## Related work
 

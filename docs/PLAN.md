@@ -25,6 +25,35 @@ ignores that both models tend to fail on the same questions.
 - Near-duplicates (TF-IDF cosine >= 0.9) are removed from tune and calibration, against test and each other.
 - alpha values are fixed here: coverage 0.05 and 0.10 (headline), regret 0.01, 0.02 (headline), 0.05 and 0.10.
 
+## Pipeline
+
+```mermaid
+flowchart LR
+  Q[Question and options] --> S[Small model: option-letter logits]
+  S --> T[Temperature scaling]
+  T --> C{"Confidence > threshold?"}
+  C -- yes --> L[Answer locally]
+  C -- no --> E[Ask the larger model]
+  T --> P[Prediction set]
+  L --> R[Response and JSONL log]
+  E --> R
+  P --> R
+  D1[Tune split] -.-> T
+  D2["Calibration split: scores, quantile, regret threshold"] -.-> C
+  D2 -.-> P
+```
+
+## Memory on one 16 GB T4
+
+The target is a peak under 14 GB. The models are loaded one after the other, never together. Measured peaks of reserved memory:
+
+| Model | Batches of 8 | Batches of 4 (default) |
+|---|---:|---:|
+| Small, fp16 | 3.76 GB | 3.55 GB |
+| Larger, 4-bit | 14.86 GB | 12.76 GB |
+
+Together they do not fit within the target, so a single T4 can serve the small model but needs the larger one hosted elsewhere.
+
 ## Mathematics
 
 Let z(x) be the small model's logits for the option letters, T the temperature, and
@@ -65,10 +94,12 @@ P( error rate among local answers <= r ) >= 1 - delta over the calibration draw.
 2. Guarantees are averages over questions, not per question, subject or user.
 3. MedQA calibration comes from the train file and is tested on the official test file. That these are exchangeable is an
    assumption; the resplit check pools both and so only tests the method, while the single-split result tests the assumption too.
-4. Both models may have seen these public benchmarks in training. This inflates accuracy and may not transfer.
-5. Coverage on one finite test set often falls slightly below 1 - alpha for a valid method. So the success check is: mean
+4. For MedQA and StrategyQA, near-duplicates are removed from tune and calibration but not from within the test file. This prevents leakage
+   but makes the calibration and test questions slightly less alike than exact exchangeability requires.
+5. Both models may have seen these public benchmarks in training. This inflates accuracy and may not transfer.
+6. Coverage on one finite test set often falls slightly below 1 - alpha for a valid method. So the success check is: mean
    coverage over many resplits at the target, and the single test split inside its expected range.
-6. A threshold is only valid for the model, precision, prompt and larger model it was calibrated with.
+7. A threshold is only valid for the model, precision, prompt and larger model it was calibrated with.
 
 ## Costs
 
@@ -86,15 +117,33 @@ Baselines: all-local, all-larger, random routing at the same local share, and an
 The option count must match the calibration set (422 otherwise). Response:
 
     { request_id, route: "local" | "escalate", answer, answered_by, confidence, threshold, prediction_set, probabilities,
-      calibration_id, guarantee: { statement, conditions_met, unmet: [str] }, latency_ms }
+      calibration_id, guarantee: { statement, conditions_met, unmet: [str], unverified: [str] }, latency_ms }
 
 `GET /health` returns the model and calibration IDs. Each decision is appended to a JSONL log with a hash of the question,
-never its text. No API key is needed.
+never its text. A line holds the route, confidence, threshold, prediction set, answer, latency and any error. No API key is needed.
 
 ## Files
 
-`conformal.py` maths · `data.py` splits · `scorer.py` prompt and logits · `score.py` GPU run · `benchmark.py` evaluation ·
-`calibrate.py` router config · `api.py` service · `scripts/gpu_job.py` T4 job.
+```
+Conformal-Route\
+├── conformal_route\
+│   ├── conformal.py      maths: temperature, quantile, sets, thresholds
+│   ├── data.py           benchmark loading and splits
+│   ├── scorer.py         prompt and option logits
+│   ├── score.py          GPU run
+│   ├── benchmark.py      evaluation, tables and chart
+│   ├── calibrate.py      writes router_config.json, or refuses
+│   └── api.py            FastAPI service
+├── scripts\gpu_job.py    runs score.py on a Kaggle or Colab T4
+├── tests\                maths, pipeline and API tests
+├── results\              scores, benchmark JSON and Markdown, chart
+├── docs\PLAN.md
+├── .github\workflows\ci.yml
+├── Dockerfile
+├── MODEL_CARD.md
+├── README.md
+└── router_config.json
+```
 
 ## Changes after the first runs
 
@@ -106,3 +155,4 @@ None of these used test accuracy, and no threshold, alpha, prompt, split or mode
    memory, over the 14 GB target. The published scores come from the run with batches of 8.
    A full repeat with batches of 4 peaked at 12.76 GB. Its test results were seen but changed nothing except this note and the README.
 4. The benchmark ran on Colab, because the Kaggle weekly GPU quota was used up.
+5. Dataset versions are pinned. The pinned versions give the same 10,062 questions, splits and labels as the published scores.

@@ -15,10 +15,15 @@ from huggingface_hub import model_info
 from .data import load_items
 from .scorer import PROMPT_ID, HFScorer
 
+REVISIONS = {  # the published run; any other model uses its latest revision, which is recorded in meta.json
+    "Qwen/Qwen2.5-1.5B-Instruct": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "unsloth/Qwen2.5-14B-Instruct-bnb-4bit": "63af63299c76dc5f79e0b0801e11304f95760ec2",
+}
+
 
 def run_model(name, dtype, items, batch_size, latency_n):
     torch.cuda.reset_peak_memory_stats()
-    scorer = HFScorer(name, revision=model_info(name).sha, dtype=dtype, device="cuda:0")
+    scorer = HFScorer(name, revision=REVISIONS.get(name) or model_info(name).sha, dtype=dtype, device="cuda:0")
     order = sorted(range(len(items)), key=lambda i: len(items[i]["question"]) + sum(map(len, items[i]["options"])))
     results, start = [None] * len(items), time.perf_counter()
     for s in range(0, len(order), batch_size):

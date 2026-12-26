@@ -1,0 +1,4 @@
+*
+!pyproject.toml
+!conformal_route/*.py
+!router_config.json

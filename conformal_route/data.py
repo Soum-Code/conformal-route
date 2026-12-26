@@ -6,6 +6,11 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.neighbors import NearestNeighbors
 
 LETTERS = "ABCDE"
+REVISIONS = {
+    "GBaker/MedQA-USMLE-4-options": "0fb93dd23a7339b6dcd27e241cb9b5eca62d4d18",
+    "ChilleD/StrategyQA": "705562638fe1d8ca6bb98c66fc8f94d45fda8c83",
+    "cais/mmlu": "c30699e8356da336a370243923dbaf21066bb9fe",
+}
 
 
 def _item(dataset, source_id, question, options, label):
@@ -41,19 +46,22 @@ def load_items(seed=0):
 
     rng = random.Random(seed)
 
+    def load(name, *config, split):
+        return load_dataset(name, *config, split=split, revision=REVISIONS[name])
+
     def shuffled(items):
         rng.shuffle(items)
         return items
 
     def medqa(split):
-        rows = load_dataset("GBaker/MedQA-USMLE-4-options", split=split)
+        rows = load("GBaker/MedQA-USMLE-4-options", split=split)
         return [
             _item("medqa", f"{split}-{n}", r["question"], [r["options"][k] for k in "ABCD"], "ABCD".index(r["answer_idx"]))
             for n, r in enumerate(rows)
         ]
 
     def strategyqa(split):
-        rows = load_dataset("ChilleD/StrategyQA", split=split)
+        rows = load("ChilleD/StrategyQA", split=split)
         return [_item("strategyqa", r["qid"], r["question"], ["Yes", "No"], not r["answer"]) for r in rows]
 
     out = []
@@ -67,7 +75,7 @@ def load_items(seed=0):
     train = drop_near_duplicates(shuffled(strategyqa("train")), test)
     out += _assign(train, [("tune", 300), ("calibration", None)]) + _assign(test, [("test", None)])
 
-    rows = load_dataset("cais/mmlu", "all", split="test")
+    rows = load("cais/mmlu", "all", split="test")
     mmlu = [_item("mmlu", n, r["question"], r["choices"], r["answer"]) for n, r in enumerate(rows)]
     mmlu = drop_near_duplicates(shuffled(mmlu)[:7000])
     out += _assign(mmlu, [("tune", 500), ("calibration", 2000), ("test", 1500)])

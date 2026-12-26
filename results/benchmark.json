@@ -104,7 +104,8 @@
           "error_among_local": 0.29411764705882354,
           "random_routing_accuracy": 0.6503654053707154,
           "gpu_seconds_per_question": 0.7968650604446403,
-          "cost_vs_all_larger": 0.056125640370980445
+          "cost_vs_all_larger": 0.056125640370980445,
+          "threshold_accuracy_at_same_share": 0.6520031421838177
         },
         "0.1": {
           "local_share": 0.061272584446190104,
@@ -120,7 +121,8 @@
           "error_among_local": 0.21794871794871795,
           "random_routing_accuracy": 0.6416700966165986,
           "gpu_seconds_per_question": 0.7607098719587463,
-          "cost_vs_all_larger": 0.008207337150242022
+          "cost_vs_all_larger": 0.008207337150242022,
+          "threshold_accuracy_at_same_share": 0.6457187745483111
         }
       },
       "regret_router": {
@@ -335,22 +337,30 @@
           "0.01": {
             "target": 0.01,
             "mean": 0.010035349567949726,
-            "sd": 0.0035459700134805256
+            "sd": 0.0035459700134805256,
+            "share_of_splits_above_target": 0.493,
+            "p95": 0.016496465043205028
           },
           "0.02": {
             "target": 0.02,
             "mean": 0.019935585231736056,
-            "sd": 0.0051026102387102985
+            "sd": 0.0051026102387102985,
+            "share_of_splits_above_target": 0.478,
+            "p95": 0.028279654359780047
           },
           "0.05": {
             "target": 0.05,
             "mean": 0.04997800471327572,
-            "sd": 0.00811804321398339
+            "sd": 0.00811804321398339,
+            "share_of_splits_above_target": 0.478,
+            "p95": 0.06366849960722698
           },
           "0.1": {
             "target": 0.1,
             "mean": 0.10021838177533385,
-            "sd": 0.010640071802914436
+            "sd": 0.010640071802914436,
+            "share_of_splits_above_target": 0.495,
+            "p95": 0.1178318931657502
           }
         }
       },
@@ -724,7 +734,8 @@
           "error_among_local": 0.06598984771573604,
           "random_routing_accuracy": 0.7342924444444444,
           "gpu_seconds_per_question": 0.523465561117081,
-          "cost_vs_all_larger": -0.05116529642796208
+          "cost_vs_all_larger": -0.05116529642796208,
+          "threshold_accuracy_at_same_share": 0.758
         },
         "0.1": {
           "local_share": 0.22933333333333333,
@@ -740,7 +751,8 @@
           "error_among_local": 0.07848837209302326,
           "random_routing_accuracy": 0.7156071111111111,
           "gpu_seconds_per_question": 0.4693996370985471,
-          "cost_vs_all_larger": -0.14916529642796206
+          "cost_vs_all_larger": -0.14916529642796206,
+          "threshold_accuracy_at_same_share": 0.754
         }
       },
       "regret_router": {
@@ -955,22 +967,30 @@
           "0.01": {
             "target": 0.01,
             "mean": 0.010010666666666666,
-            "sd": 0.003507436163987086
+            "sd": 0.003507436163987086,
+            "share_of_splits_above_target": 0.42,
+            "p95": 0.016
           },
           "0.02": {
             "target": 0.02,
             "mean": 0.020042,
-            "sd": 0.004876293264355621
+            "sd": 0.004876293264355621,
+            "share_of_splits_above_target": 0.463,
+            "p95": 0.028
           },
           "0.05": {
             "target": 0.05,
             "mean": 0.050128000000000006,
-            "sd": 0.007568564695869063
+            "sd": 0.007568564695869063,
+            "share_of_splits_above_target": 0.479,
+            "p95": 0.06269999999999996
           },
           "0.1": {
             "target": 0.1,
             "mean": 0.10028933333333333,
-            "sd": 0.010393965001116967
+            "sd": 0.010393965001116967,
+            "share_of_splits_above_target": 0.494,
+            "p95": 0.11733333333333333
           }
         }
       },
@@ -1338,7 +1358,8 @@
           "error_among_local": 0.23497267759562843,
           "random_routing_accuracy": 0.6681476961410601,
           "gpu_seconds_per_question": 0.32828787431998446,
-          "cost_vs_all_larger": -0.14221895986617983
+          "cost_vs_all_larger": -0.14221895986617983,
+          "threshold_accuracy_at_same_share": 0.6885007278020379
         },
         "0.1": {
           "local_share": 0.40756914119359533,
@@ -1354,7 +1375,8 @@
           "error_among_local": 0.275,
           "random_routing_accuracy": 0.6558163777705739,
           "gpu_seconds_per_question": 0.2742506047678247,
-          "cost_vs_all_larger": -0.2834125552082468
+          "cost_vs_all_larger": -0.2834125552082468,
+          "threshold_accuracy_at_same_share": 0.6841339155749636
         }
       },
       "regret_router": {
@@ -1569,22 +1591,30 @@
           "0.01": {
             "target": 0.01,
             "mean": 0.00983697234352256,
-            "sd": 0.004851211093267665
+            "sd": 0.004851211093267665,
+            "share_of_splits_above_target": 0.48,
+            "p95": 0.018922852983988356
           },
           "0.02": {
             "target": 0.02,
             "mean": 0.019800582241630272,
-            "sd": 0.006776519555298171
+            "sd": 0.006776519555298171,
+            "share_of_splits_above_target": 0.484,
+            "p95": 0.03202328966521106
           },
           "0.05": {
             "target": 0.05,
             "mean": 0.0497292576419214,
-            "sd": 0.010175401722674683
+            "sd": 0.010175401722674683,
+            "share_of_splits_above_target": 0.474,
+            "p95": 0.06695778748180495
           },
           "0.1": {
             "target": 0.1,
             "mean": 0.0992197962154294,
-            "sd": 0.014264704867225746
+            "sd": 0.014264704867225746,
+            "share_of_splits_above_target": 0.477,
+            "p95": 0.12372634643377002
           }
         }
       },

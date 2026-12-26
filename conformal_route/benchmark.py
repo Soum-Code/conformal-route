@@ -73,7 +73,10 @@ def resplit(cal, test, seed=0):
             "target": 1 - a, "mean": float(np.mean(v)), "sd": float(np.std(v)), "share_of_splits_below_target": float(np.mean(np.array(v) < 1 - a)),
         }
     for a, v in reg.items():
-        out["regret"][str(a)] = {"target": a, "mean": float(np.mean(v)), "sd": float(np.std(v))}
+        out["regret"][str(a)] = {
+            "target": a, "mean": float(np.mean(v)), "sd": float(np.std(v)),
+            "share_of_splits_above_target": float(np.mean(np.array(v) > a)), "p95": float(np.quantile(v, 0.95)),
+        }
     return out
 
 
@@ -107,7 +110,13 @@ def evaluate(rows, meta, dataset):
             "mean_set_size": float(sets.sum(1).mean()),
             "empty_sets": float((sets.sum(1) == 0).mean()),
         }
-        out["singleton_router"][str(a)] = policy(test, sets.sum(1) == 1, meta, dataset)
+        singleton = sets.sum(1) == 1
+        most_confident = np.zeros(n_test, bool)
+        most_confident[np.argsort(-test.confidence, kind="stable")[: singleton.sum()]] = True
+        out["singleton_router"][str(a)] = {
+            **policy(test, singleton, meta, dataset),
+            "threshold_accuracy_at_same_share": policy(test, most_confident, meta, dataset)["accuracy"],
+        }
     for a in REGRET_ALPHAS:
         lam = regret_threshold(cal.confidence, cal.regret, a)
         out["regret_router"][str(a)] = {"threshold": lam, **policy(test, test.confidence > lam, meta, dataset)}
@@ -149,27 +158,44 @@ def markdown(res):
     pct = lambda v: "n/a" if v is None else f"{100 * v:.1f}%"
     lines = []
     for ds, r in res["datasets"].items():
-        lines += [
-            f"### {ds}", "",
-            f"{r['n']['calibration']} calibration and {r['n']['test']} test questions. Break-even local share: {pct(r['break_even_local_share'])}.", "",
-            "| Policy | Kept local | Accuracy | Change vs all-larger | Regret | Error among local | GPU cost vs all-larger |",
-            "|---|---:|---:|---:|---:|---:|---:|",
-            f"| All local | 100.0% | {pct(r['small_accuracy'])} | {100 * (r['small_accuracy'] - r['larger_accuracy']):+.1f} pts | | {pct(1 - r['small_accuracy'])} | {100 * (r['break_even_local_share'] - 1):+.0f}% |",
-            f"| All larger | 0.0% | {pct(r['larger_accuracy'])} | 0 | | | 0% |",
+        small, larger = (res["meta"][m]["latency"][ds] for m in ("small", "larger"))
+        # name, kept local, accuracy, change, regret, error among local, GPU seconds per question
+        table = [
+            ("All local", 1.0, r["small_accuracy"], r["small_accuracy"] - r["larger_accuracy"], None, 1 - r["small_accuracy"], small["mean_s"]),
+            ("All larger", 0.0, r["larger_accuracy"], 0.0, 0.0, None, larger["mean_s"]),
         ]
         for key, label in (
             ("regret_router", "Regret control, alpha={}"), ("singleton_router", "Singleton set, alpha={}"),
             ("selective_router", "Local error <= {}"), ("naive_threshold", "Uncalibrated, p >= 1-{}"),
         ):
-            for a, p in r[key].items():
-                lines.append(
-                    f"| {label.format(a)} | {pct(p['local_share'])} | {pct(p['accuracy'])} | {100 * p['accuracy_vs_all_larger']:+.1f} pts "
-                    f"| {pct(p['regret'])} | {pct(p['error_among_local'])} | {100 * p['cost_vs_all_larger']:+.0f}% |"
-                )
+            table += [
+                (label.format(a), p["local_share"], p["accuracy"], p["accuracy_vs_all_larger"], p["regret"], p["error_among_local"], p["gpu_seconds_per_question"])
+                for a, p in r[key].items()
+            ]
+        lines += [
+            f"### {ds}", "",
+            f"{r['n']['calibration']} calibration and {r['n']['test']} test questions. Break-even local share: {pct(r['break_even_local_share'])}. "
+            f"Latency on the T4, one question at a time: small model {1000 * small['mean_s']:.0f} ms on average ({1000 * small['p95_s']:.0f} ms at p95), "
+            f"larger model {1000 * larger['mean_s']:.0f} ms ({1000 * larger['p95_s']:.0f} ms).", "",
+            "| Policy | Kept local | Accuracy | Change vs all-larger | Regret | Error among local | GPU time per question | GPU time vs all-larger | On Pareto frontier |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|:---:|",
+        ]
+        for name, share, acc, change, regret, error, seconds in table:
+            beaten = any(a >= acc and s <= seconds and (a > acc or s < seconds) for _, _, a, _, _, _, s in table)
+            lines.append(
+                f"| {name} | {pct(share)} | {pct(acc)} | {100 * change:+.1f} pts | {pct(regret)} | {pct(error)} | {1000 * seconds:.0f} ms "
+                f"| {100 * (seconds / larger['mean_s'] - 1):+.0f}% | {'' if beaten else 'yes'} |"
+            )
         lines += ["", "| Coverage target | Test coverage | Expected 95% range | Mean over resplits | Mean set size |", "|---:|---:|---:|---:|---:|"]
         for a, c in r["coverage"].items():
             lo, hi = c["expected_95pct_range"]
             lines.append(f"| {pct(c['target'])} | {pct(c['test_coverage'])} | {pct(lo)} to {pct(hi)} | {100 * r['resplits']['coverage'][a]['mean']:.2f}% | {c['mean_set_size']:.2f} |")
+        lines += ["", "| Regret target | Mean over resplits | Resplits above target | 95th percentile |", "|---:|---:|---:|---:|"]
+        for v in r["resplits"]["regret"].values():
+            lines.append(f"| {pct(v['target'])} | {100 * v['mean']:.2f}% | {pct(v['share_of_splits_above_target'])} | {pct(v['p95'])} |")
+        lines += ["", "| Singleton rule | Accuracy | Plain threshold at the same local share |", "|---|---:|---:|"]
+        for a, p in r["singleton_router"].items():
+            lines.append(f"| alpha={a} | {100 * p['accuracy']:.2f}% | {100 * p['threshold_accuracy_at_same_share']:.2f}% |")
         lines.append("")
     lines += ["### Shift: calibrated on one dataset, tested on another", "", "| Calibrated on | Tested on | Quantity | Target | Measured |", "|---|---|---|---:|---:|"]
     for s in res["shift"]:
@@ -189,18 +215,18 @@ def plot(res, path):
     fig, axes = plt.subplots(1, len(res["datasets"]), figsize=(5 * len(res["datasets"]), 4.2), squeeze=False)
     for ax, (ds, r) in zip(axes[0], res["datasets"].items()):
         f = r["frontier"]
-        x = [100 * p["local_share"] for p in f]
-        ax.plot(x, [100 * p["random_routing_accuracy"] for p in f], "--", color="#8a8a8a", label="Random routing")
-        ax.plot(x, [100 * p["accuracy"] for p in f], color="#2a6fbb", label="Confidence threshold (all values)")
-        pts = r["regret_router"]
-        ax.scatter([100 * p["local_share"] for p in pts.values()], [100 * p["accuracy"] for p in pts.values()], color="#c8501e", zorder=3, label="Regret control")
-        for a, p in pts.items():
-            ax.annotate(f"α={a}", (100 * p["local_share"], 100 * p["accuracy"]), textcoords="offset points", xytext=(4, 6), fontsize=8)
-        ax.axvline(100 * r["break_even_local_share"], color="#8a8a8a", lw=0.8, ls=":")
-        ax.set(title=ds, xlabel="Questions kept local (%)", ylabel="Accuracy (%)")
+        point = lambda ps: ([1000 * p["gpu_seconds_per_question"] for p in ps], [100 * p["accuracy"] for p in ps])
+        ax.plot(point(f)[0], [100 * p["random_routing_accuracy"] for p in f], "--", color="#8a8a8a", label="Random routing")
+        ax.plot(*point(f), color="#2a6fbb", label="Confidence threshold (all values)")
+        ax.scatter(*point(r["regret_router"].values()), color="#c8501e", zorder=3, label="Regret control")
+        for a, p in r["regret_router"].items():
+            ax.annotate(f"α={a}", (1000 * p["gpu_seconds_per_question"], 100 * p["accuracy"]), textcoords="offset points", xytext=(4, -12), fontsize=8)
+        baseline = [1000 * res["meta"][m]["latency"][ds]["mean_s"] for m in ("small", "larger")]
+        ax.scatter(baseline, [100 * r["small_accuracy"], 100 * r["larger_accuracy"]], marker="s", color="#222222", zorder=3, label="All local / all larger")
+        ax.set(title=ds, xlabel="GPU time per question (ms)", ylabel="Accuracy (%)")
         ax.spines[["top", "right"]].set_visible(False)
-    axes[0][0].legend(frameon=False, fontsize=8)
-    fig.text(0.5, 0.005, "Dotted line: local share where routing starts to cost less GPU time than sending everything to the larger model.", ha="center", fontsize=8)
+    axes[0][0].legend(frameon=False, fontsize=8, loc="lower right")
+    fig.text(0.5, 0.005, "The blue curve is drawn from test data and no threshold was chosen from it.", ha="center", fontsize=8)
     fig.tight_layout(rect=(0, 0.03, 1, 1))
     fig.savefig(path, dpi=150)
 
