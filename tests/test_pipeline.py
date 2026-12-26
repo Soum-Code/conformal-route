@@ -1,4 +1,7 @@
 import json
+import runpy
+import subprocess
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -67,3 +70,15 @@ def test_near_duplicates_are_dropped_and_splits_are_disjoint():
     assert [i["split"] for i in _assign(kept, [("tune", 1), ("calibration", None)])] == ["tune", "calibration"]
     with pytest.raises(ValueError):
         _assign(kept, [("tune", 3)])
+
+
+@pytest.mark.parametrize("output, fails", [("Kernel push error: weekly GPU quota reached", True), ("Kernel version 1 successfully pushed.", False)])
+def test_refused_kaggle_job_is_a_failure(monkeypatch, output, fails):
+    monkeypatch.setattr("sys.argv", ["gpu_job.py", "--user", "someone"])
+    monkeypatch.setattr(subprocess, "run", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, stdout=output))
+    run = lambda: runpy.run_path(str(Path(__file__).parents[1] / "scripts" / "gpu_job.py"), run_name="__main__")
+    if fails:
+        with pytest.raises(SystemExit):
+            run()
+    else:
+        run()
