@@ -72,11 +72,19 @@ Invoke-RestMethod http://127.0.0.1:8000/route -Method Post -ContentType "applica
 taskkill /PID $api.Id /T /F
 ```
 
-The commands below assume that environment is active (`.\.venv\Scripts\activate`). Run the benchmark on a T4. Either push a private Kaggle job:
+The commands below assume that environment is active (`.\.venv\Scripts\activate`). Run the benchmark on a T4. Either push a private Kaggle job, after setting up an
+[API token](https://github.com/Kaggle/kaggle-api#readme):
 
 ```powershell
+pip install kaggle
 python scripts/gpu_job.py --user YOUR_KAGGLE_NAME
+```
+
+and, once it has finished (over an hour), fetch its scores:
+
+```powershell
 kaggle kernels output YOUR_KAGGLE_NAME/conformal-route-benchmark -p kaggle_out
+copy kaggle_out\results\scores.jsonl, kaggle_out\results\meta.json results
 ```
 
 or write a notebook, open it in Colab with a T4 runtime, and copy `scores.jsonl` and `meta.json` into `results/`:

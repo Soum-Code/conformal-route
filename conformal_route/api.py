@@ -20,6 +20,8 @@ from typing import Annotated, Literal
 
 import httpx
 from fastapi import FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, StringConstraints, model_validator
 
 from .conformal import prediction_sets, softmax
@@ -81,8 +83,11 @@ class OpenAICompatibleLarger:
         })
         r.raise_for_status()
         text = r.json()["choices"][0]["message"]["content"] or ""
-        found = re.match(r"\W*([A-E])\s*(?:$|[^\w\s])", text)  # not the article in "A patient ..."
-        if not found or found[1] not in options:
+        found = re.match(r"\W*([A-E])(?=\s*$|\s*\n|[.):*])", text)  # not the article in "A patient ..."
+        reply = text.strip().lower()
+        # An option's own text, such as "C. difficile" for option B, can look like a letter. Replies are cut at 5 tokens.
+        names_option = len(reply) > 1 and any(o.lower().startswith(reply) for o in options.values())
+        if not found or found[1] not in options or names_option:
             raise ValueError("the larger model did not reply with an option letter")
         return found[1]
 
@@ -114,6 +119,7 @@ def create_app(config, scorer, larger, log_path):
         conditions_met=not unmet,
         unmet=unmet,
         unverified=[
+            "the GPU model, library versions and batch size give the same confidence as in the calibration run",
             f"live questions resemble the {config['dataset']} calibration questions",
             "the larger model's revision and precision match the calibration run (only its name is checked)",
             "the larger model's written reply matches its highest option score, which calibration used",
@@ -128,8 +134,13 @@ def create_app(config, scorer, larger, log_path):
         with log_lock, open(log_path, "a", encoding="utf-8") as f:
             f.write(json.dumps(record) + "\n")
 
+    @app.exception_handler(RequestValidationError)
+    async def invalid(request, e):
+        # The default handler repeats the input, and crashes when it holds NaN or a broken Unicode character.
+        return JSONResponse({"detail": [{k: d[k] for k in ("type", "loc", "msg")} for d in e.errors()]}, 422)
+
     @app.get("/health")
-    def health():
+    async def health():
         return {"status": "ok", "small": scorer.name, "larger": larger.name, "calibration_id": config["calibration_id"], "unmet": unmet}
 
     @app.post("/route")

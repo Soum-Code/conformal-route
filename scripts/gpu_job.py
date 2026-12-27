@@ -53,9 +53,9 @@ def main():
             "is_private": True, "enable_gpu": True, "enable_internet": True,
             "dataset_sources": [], "competition_sources": [], "kernel_sources": [],
         }))
-        push = subprocess.run(["kaggle", "kernels", "push", "-p", d, "--accelerator", "NvidiaTeslaT4"], check=True, stdout=subprocess.PIPE, text=True)
+        push = subprocess.run(["kaggle", "kernels", "push", "-p", d, "--accelerator", "NvidiaTeslaT4"], stdout=subprocess.PIPE, text=True)
     print(push.stdout)
-    if "Kernel push error" in push.stdout:  # the Kaggle tool exits with 0 even when the push is refused
+    if push.returncode or "Kernel push error" in push.stdout:  # a refused push can still exit with 0
         raise SystemExit(1)
 
 

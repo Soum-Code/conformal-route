@@ -1,4 +1,6 @@
 import json
+import math
+from pathlib import Path
 
 import httpx
 import pytest
@@ -6,10 +8,10 @@ from fastapi.testclient import TestClient
 
 from conformal_route import api
 from conformal_route.api import MockLarger, OpenAICompatibleLarger, create_app
-from conformal_route.scorer import PROMPT_ID
+from conformal_route.scorer import PROMPT_ID, build_prompt
 
 CONFIG = {
-    "dataset": "medqa", "alpha": 0.02, "threshold": 0.8, "temperature": 1.0, "coverage_alpha": 0.1, "set_quantile": 0.7, "n_calibration": 2000,
+    "dataset": "medqa", "alpha": 0.02, "threshold": 0.8, "temperature": 0.5, "coverage_alpha": 0.1, "set_quantile": 0.7, "n_calibration": 2000,
     "n_options": 4, "prompt_id": PROMPT_ID, "calibration_id": "abc",
     "small": {"name": "small", "revision": "r1", "precision": "bfloat16", "device": "cuda"}, "larger": {"name": "big", "revision": "r2", "precision": "4bit"},
 }
@@ -44,8 +46,9 @@ def log_lines(tmp_path):
 
 
 def test_confident_question_stays_local_and_is_logged_without_its_text(tmp_path):
-    r = client(tmp_path, [0, 0, 5, 0]).post("/route", json=BODY).json()
+    r = client(tmp_path, [0, 0, 1.5, 0]).post("/route", json=BODY).json()
     assert (r["route"], r["answer"], r["answered_by"], r["prediction_set"]) == ("local", "C", "small", ["C"])
+    assert r["confidence"] == pytest.approx(math.exp(3) / (math.exp(3) + 3))  # logits / 0.5; without the temperature this would escalate
     assert r["guarantee"]["conditions_met"]
     (line,) = log_lines(tmp_path)
     assert line["request_id"] == r["request_id"] and line["route"] == "local" and line["prediction_set"] == ["C"]
@@ -88,16 +91,32 @@ def test_mock_gives_no_answer_and_voids_the_guarantee(tmp_path):
     assert not r["guarantee"]["conditions_met"] and "mock" in r["guarantee"]["unmet"][0]
 
 
-@pytest.mark.parametrize("reply", ["B", "**B**", "B. Because", "(B)", "B) x", "B\n"])
+@pytest.mark.parametrize("reply", ["B", "**B**", "B. Because", "(B)", "B) x", "B\n", "B\n\nBecause"])
 def test_larger_model_reply_formats(reply):
     assert larger_replying(reply).answer("q", BODY["options"]) == "B"
 
 
-def test_serving_on_another_device_voids_the_guarantee(tmp_path):
+@pytest.mark.parametrize("reply", ["C. difficile", "c. diff", "C-reactive protein", "A, B and C"])
+def test_option_text_is_not_read_as_a_letter(reply):
+    with pytest.raises(ValueError):
+        larger_replying(reply).answer("q", {"A": "Rotavirus", "B": "C. difficile", "C": "E. coli", "D": "Giardia"})
+
+
+def test_shipped_config_matches_the_prompt():
+    assert json.loads((Path(__file__).parents[1] / "router_config.json").read_text())["prompt_id"] == PROMPT_ID
+    assert build_prompt("Q?", ["x", "y"]).endswith("Q?\n\nA. x\nB. y\n\nAnswer:")
+
+
+@pytest.mark.parametrize("change, unmet", [
+    ({"device": "cpu"}, "the small model runs on cpu but was calibrated on cuda"),
+    ({"precision": "float32"}, "the small model runs in float32 but was calibrated in bfloat16"),
+    ({"revision": "r9"}, "the small model differs from the calibrated one"),
+])
+def test_serving_differently_from_calibration_voids_the_guarantee(tmp_path, change, unmet):
     scorer = FakeScorer([0, 0, 5, 0])
-    scorer.device = "cpu"
+    vars(scorer).update(change)
     r = TestClient(create_app(CONFIG, scorer, larger_replying("B"), tmp_path / "log.jsonl")).post("/route", json=BODY).json()
-    assert r["guarantee"]["unmet"] == ["the small model runs on cpu but was calibrated on cuda"]
+    assert r["guarantee"]["unmet"] == [unmet]
 
 
 @pytest.mark.parametrize("larger", [larger_replying("B", 500), larger_replying("I am not sure"), larger_replying("A patient like this"), larger_replying("E")])
@@ -112,6 +131,11 @@ def test_larger_model_failure_is_a_logged_502(tmp_path, larger):
 ])
 def test_bad_requests_are_rejected(tmp_path, change):
     assert client(tmp_path, [0, 0, 5, 0]).post("/route", json={**BODY, **change}).status_code == 422
+
+
+@pytest.mark.parametrize("body", [json.dumps({**BODY, "question": "bad \ud800"}), json.dumps({**BODY, "extra": float("nan")})])
+def test_input_that_cannot_be_echoed_is_still_a_422(tmp_path, body):
+    assert client(tmp_path, [0, 0, 5, 0]).post("/route", content=body).status_code == 422
 
 
 def test_refuses_to_start_when_the_prompt_changed(tmp_path):

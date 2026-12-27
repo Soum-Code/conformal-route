@@ -53,6 +53,8 @@ def test_benchmark_numbers_are_consistent(tmp_path):
 
 def test_calibrate_writes_config_or_refuses():
     config = make_config(fake_rows("medqa", 0), META, "medqa", 0.05)
+    changed_test = [{**r, "small": r["small"][::-1]} if r["split"] == "test" else r for r in fake_rows("medqa", 0)]
+    assert make_config(changed_test, META, "medqa", 0.05) == config  # nothing is fitted on test
     assert config["n_options"] == 4 and config["n_calibration"] == 800 and 0 < config["calibration_local_share"] < 1
     with pytest.raises(ValueError, match="nothing local"):
         make_config(fake_rows("medqa", 0), META, "medqa", 0.001)  # needs at least 999 calibration questions
@@ -72,13 +74,16 @@ def test_near_duplicates_are_dropped_and_splits_are_disjoint():
         _assign(kept, [("tune", 3)])
 
 
-@pytest.mark.parametrize("output, fails", [("Kernel push error: weekly GPU quota reached", True), ("Kernel version 1 successfully pushed.", False)])
-def test_refused_kaggle_job_is_a_failure(monkeypatch, output, fails):
+@pytest.mark.parametrize("code, output, fails", [
+    (0, "Kernel push error: weekly GPU quota reached", True), (1, "401 Unauthorized", True), (0, "Kernel version 1 successfully pushed.", False),
+])
+def test_refused_kaggle_job_is_a_failure(monkeypatch, capsys, code, output, fails):
     monkeypatch.setattr("sys.argv", ["gpu_job.py", "--user", "someone"])
-    monkeypatch.setattr(subprocess, "run", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, stdout=output))
+    monkeypatch.setattr(subprocess, "run", lambda cmd, **kw: subprocess.CompletedProcess(cmd, code, stdout=output))
     run = lambda: runpy.run_path(str(Path(__file__).parents[1] / "scripts" / "gpu_job.py"), run_name="__main__")
     if fails:
         with pytest.raises(SystemExit):
             run()
     else:
         run()
+    assert output in capsys.readouterr().out
